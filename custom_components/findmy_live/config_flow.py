@@ -215,7 +215,11 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
                     if old is not None and old.point.observed >= point.observed:
                         errors['base']='older_report'
                     else:
-                        runtime_clients(self.hass)[data['storage_id']]=ImportedAirTag(point)
+                        if old is not None:
+                            old.point=point
+                            await self.config_entry.runtime_data.async_request_refresh()
+                        else:
+                            runtime_clients(self.hass)[data['storage_id']]=ImportedAirTag(point)
                         # No report or key is returned in options data.
                         return self.async_create_entry(title='',data={})
         return self.async_show_form(step_id='airtag_update',data_schema=vol.Schema({
