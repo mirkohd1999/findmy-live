@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev10 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev11 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -51,3 +51,17 @@ Unter Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → 
 ## Dashboard r8
 
 Kompaktes, flaches Dashboard nach der Designvorlage: durchgehende Geräteleiste, große randlose Kartenfläche im Kartenpanel, schwebende Zoomsteuerung, Geräteinformationen unten, Hilfe und Link zu den Home-Assistant-Integrationseinstellungen. Das Theme folgt Home Assistant. Standortkoordinaten statt unbestätigter Adressen; kein zusätzlicher Geocoding-Dienst. Nach Update HA neu starten und Browser neu laden. Die Kopfzeile zeigt r8. Apple- und AirTag-Funktionen bleiben unverändert.
+
+
+## Eigene Dashboard-Karten (dev11)
+
+FindMy Live registriert zusätzlich zum Seitenmenü drei eigene Lovelace-Karten:
+
+- **FindMy Live – Standortkarte**: OpenStreetMap, alle oder ausgewählte Geräte, Kartenhöhe und optionale Details.
+- **FindMy Live – Geräteübersicht**: Liste mit Gerätenamen, Modellsymbol, Akku und letztem Standortbericht; Klick öffnet die HA-Entitätsdetails.
+- **FindMy Live – Einzelgerät**: Informationen und Klingeln für ein ausgewähltes unterstütztes Gerät.
+
+Nach Aktualisierung und Home-Assistant-Neustart den Browser vollständig neu laden. Eigenes Dashboard öffnen → Bearbeiten → Karte hinzufügen → nach FindMy Live suchen. Im grafischen Editor die Geräte auswählen (leere Mehrfachauswahl = alle), Titel und bei der Standortkarte Höhe und Details einstellen. Kein YAML erforderlich. Karten lesen vorhandene HA-Entitäten; keine zusätzlichen periodischen Apple-Abfragen. Die manuelle Aktualisierung der Standortkarte nutzt den vorhandenen HA-Aktualisierungsdienst.
+
+Die Integration registriert den JavaScript-Moduleintrag automatisch beim Start. Falls Karten im Auswahldialog fehlen (z.B. alter Browser-/App-Cache), als Fallback in den Dashboard-Ressourcen die URL `/findmy_live_assets/cards.js?v=0.3.0.dev11` als JavaScript-Modul hinzufügen. In der HA-App gegebenenfalls das Frontend neu laden. Für Panel-Dashboards ist die explizite Ressourcendefinition zuverlässiger. Nur die Kartenbibliothek wird geladen, keine Zugangsdaten. Die Karten zeigen die dem jeweiligen HA-Benutzer zugänglichen Entitäten; Dashboard-Sichtbarkeit und Entitätszugriff entsprechend konfigurieren. Der Browser-Praxistest steht aus.
+
