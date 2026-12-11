@@ -44,7 +44,15 @@
         "data": {
           "accessory": "Zubehördatei (JSON-Inhalt)",
           "authorized": "Ich bin zur Ortung berechtigt",
-          "another": "Weiteres Zubehör hinzufügen"
+          "another": "Weiteres Zubehör hinzufügen",
+          "name": "Eigener Gerätename (optional)"
+        }
+      },
+      "device_name": {
+        "title": "Gerätenamen vergeben",
+        "description": "Gerät {number} von {total}: {device}. Du kannst den vorgeschlagenen Namen behalten oder einen eigenen Namen eingeben.",
+        "data": {
+          "name": "Anzeigename"
         }
       }
     },
@@ -61,7 +69,8 @@
       "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
       "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
       "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
-      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle."
+      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle.",
+      "invalid_name": "Bitte einen Namen mit 1–100 Zeichen eingeben."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",

@@ -23,7 +23,10 @@ class LiveCoordinator(DataUpdateCoordinator):
         if self.selected:
             incoming = {k:v for k,v in incoming.items() if k in self.selected}
         result = dict(self.data or {})
+        names = self.entry.options.get('device_names', self.entry.data.get('device_names', {}))
         for k, point in incoming.items():
+            if names.get(k):
+                point = replace(point, name=names[k])
             previous = result.get(k)
             if previous and previous.latitude is not None and (point.latitude is None or (previous.observed and (not point.observed or point.observed < previous.observed))):
                 point = replace(point, latitude=previous.latitude,longitude=previous.longitude, accuracy=previous.accuracy, observed=previous.observed)

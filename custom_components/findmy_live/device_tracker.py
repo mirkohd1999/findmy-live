@@ -23,7 +23,7 @@ class LiveTracker(LiveEntity, TrackerEntity):
 
     @property
     def extra_state_attributes(self):
-        return {**super().extra_state_attributes, 'findmy_live_kind':self.point.kind,
+        return {**super().extra_state_attributes, 'findmy_live_kind':self.point.kind, 'findmy_live_name':self.point.name,
                 'findmy_live_account':self.coordinator.entry.entry_id,
                 'findmy_live_observed':self.point.observed.isoformat() if self.point.observed else None,
                 'findmy_live_battery':self.point.battery, 'findmy_live_accuracy':self.point.accuracy,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b6 – Map loading and device names
+- Add individual device names during setup and accessory import.
+- Register a new versioned map module and component to avoid stale offline-grid panels.
+- Add explicit tile layers, timeout and reload handling. Browser validation pending.
+- Apple provider dependencies and login behavior unchanged in this legacy beta.
+
+
 ## 0.2.0b5 – OpenStreetMap only
 - OpenStreetMap loads automatically without a key or provider selection.
 - Remove Google Maps integration and clear old browser-stored map preferences and keys.

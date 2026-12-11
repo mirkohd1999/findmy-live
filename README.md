@@ -4,7 +4,7 @@
 
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-> **0.2.0b5 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+> **0.2.0b6 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
 
 [Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
 
@@ -22,7 +22,7 @@
 
 1. Backup erstellen. Ein separates Testsystem wird empfohlen.
 2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
-3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b5 auswählen, sobald das Vorabrelease verfügbar ist.
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b6 auswählen, sobald das Vorabrelease verfügbar ist.
 4. Integration installieren, Home Assistant neu starten.
 5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
 6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Die OpenStreetMap-Straßenkarte wird automatisch geladen.
@@ -69,3 +69,7 @@ Lizenz: MIT. Apple, AirTag und Find My sind Marken ihrer jeweiligen Inhaber.
 Die Karte ist automatisch aktiv und benötigt keinen API-Schlüssel. Wenn keine Kartenkacheln geladen werden, den Browser-Netzwerkzugriff auf https://tile.openstreetmap.org prüfen und **Karte neu laden** wählen. Die bisherigen Google-Kartendateien wurden entfernt; beim ersten Öffnen des Panels werden alte Karteneinstellungen samt API-Schlüssel aus dem lokalen Browserspeicher entfernt. Die Kartenansicht muss noch in Home Assistant getestet werden. [OpenStreetMap Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/).
 
 Die Beta-4-Migration entfernt Passwörter aus den aktiven Konfigurationseinträgen, nicht aus früheren Backups oder anderen Kopien. Sitzungstoken bleiben geheim. Eine vollständig speicherfreie Anmeldung über Neustarts ist in dieser Version nicht vorgesehen. Bei AirTag-Sitzungsablauf kann eine neue Anmeldung nötig sein.
+
+## Karte und Gerätenamen (Beta 6)
+
+Nach der Geräteauswahl kannst du jedem Apple-Gerät einen eigenen Anzeigenamen geben. Beim Zubehörimport steht ebenfalls ein Namensfeld zur Verfügung. Die Anzeigenamen erscheinen auf der Karte und bei neu angelegten Geräten. Die neue Kartenoberfläche zeigt **Map r6** im Kopf. Aktualisiere das Paket, starte Home Assistant neu und lade den Browser erneut. Wenn OpenStreetMap nicht erreichbar ist, zeigt das Panel eine Fehlermeldung. **Karte neu laden** startet einen neuen Versuch.

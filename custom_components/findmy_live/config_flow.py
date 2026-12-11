@@ -146,16 +146,37 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input:
             self.data['selected'] = user_input['devices']
             self.data['interval'] = user_input['interval']
-            await self.client.close()
-            self.data = safe_entry_data(self.data)
-            if getattr(self,'reauth',False):
-                return self.async_update_reload_and_abort(self._get_reauth_entry(), data=safe_entry_data(self.data))
-            return self.async_create_entry(title='FindMy Live – Apple', data=safe_entry_data(self.data))
+            self.name_index=0
+            return await self.async_step_device_name()
         options = [{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in self.devices.items()]
         default = [k for k in self.data.get('selected',self.devices) if k in self.devices]
         return self.async_show_form(step_id='devices', data_schema=vol.Schema({
             vol.Required('devices', default=default): vol.All(choice(options, True), vol.Length(min=1)),
             vol.Required('interval', default=self.data.get('interval',120)):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}))
+
+    async def async_step_device_name(self,user_input=None):
+        keys=self.data['selected']
+        names=self.data.setdefault('device_names',{})
+        errors={}
+        if user_input is not None:
+            value=user_input['name'].strip()
+            if not value or len(value)>100:
+                errors['base']='invalid_name'
+            else:
+                names[keys[self.name_index]]=value
+                self.name_index+=1
+        if self.name_index<len(keys):
+            key=keys[self.name_index]
+            original=self.devices[key].name
+            return self.async_show_form(step_id='device_name',description_placeholders={
+                'device':original,'number':str(self.name_index+1),'total':str(len(keys))},
+                data_schema=vol.Schema({vol.Required('name',default=names.get(key,original)[:100]):str}),errors=errors)
+        self.data['device_names']={key:names[key] for key in keys}
+        await self.client.close()
+        self.data=safe_entry_data(self.data)
+        if getattr(self,'reauth',False):
+            return self.async_update_reload_and_abort(self._get_reauth_entry(),data=safe_entry_data(self.data))
+        return self.async_create_entry(title='FindMy Live – Apple',data=safe_entry_data(self.data))
 
     async def async_step_accessory(self, user_input=None):
         errors = {}
@@ -164,7 +185,11 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if not user_input['authorized']:
                     raise ValueError()
                 obj = json.loads(user_input['accessory'])
-                self.client.import_tag(obj)
+                key, original = self.client.import_tag(obj)
+                name=user_input.get('name','').strip() or original
+                if len(name)>100:
+                    raise ValueError()
+                self.data.setdefault('device_names',{})[key]=name
                 self.data.setdefault('accessories', []).append(obj)
                 if user_input.get('another'):
                     return await self.async_step_accessory()
@@ -174,6 +199,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:
                 errors['base'] = 'invalid_accessory'
         return self.async_show_form(step_id='accessory', data_schema=vol.Schema({
+            vol.Optional('name',default=''):str,
             vol.Required('accessory'):selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
             vol.Required('authorized', default=False):bool,
             vol.Optional('another', default=False):bool}), errors=errors)

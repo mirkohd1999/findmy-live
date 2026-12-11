@@ -44,7 +44,15 @@
         "data": {
           "accessory": "Accessory JSON contents",
           "authorized": "I am authorized to locate this accessory",
-          "another": "Add another accessory"
+          "another": "Add another accessory",
+          "name": "Custom device name (optional)"
+        }
+      },
+      "device_name": {
+        "title": "Name your devices",
+        "description": "Device {number} of {total}: {device}. Keep the suggested name or enter your own.",
+        "data": {
+          "name": "Display name"
         }
       }
     },
@@ -61,7 +69,8 @@
       "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
       "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
       "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
-      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs."
+      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs.",
+      "invalid_name": "Enter a name between 1 and 100 characters."
     },
     "abort": {
       "already_configured": "Already configured",
