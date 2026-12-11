@@ -7,9 +7,11 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from .const import DOMAIN, PLATFORMS, VERSION
 from .providers import provider, runtime_clients, remove_client, AuthRequired
 from .coordinator import LiveCoordinator
+from .airtag_runtime import remove_reports
 
 async def async_setup(hass, config):
     async def stop(_event):
+        hass.data.pop('findmy_live_imported_reports',None)
         for storage_id in list(runtime_clients(hass)):
             await remove_client(hass,storage_id)
     hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP,stop)
@@ -69,6 +71,7 @@ async def async_unload_entry(hass,entry):
     return True
 
 async def async_remove_entry(hass,entry):
+    remove_reports(hass,entry.entry_id)
     if entry.data.get('mode') in ('apple','airtag_import'):
         await remove_client(hass,entry.data['storage_id'])
 

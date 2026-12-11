@@ -10,6 +10,7 @@ from .providers import eligible, Apple, ImportedAirTag, runtime_clients
 from .airtag_report import import_export, ReportError
 from .apple_web import AppleError
 from .device_selection import available_additions, add_devices
+from .airtag_runtime import reports
 
 _LOGGER=logging.getLogger(__name__)
 
@@ -223,7 +224,7 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         if self.config_entry.data['mode']=='airtag_import':
             return await self.async_step_airtag_update(user_input)
         if self.config_entry.data['mode']=='apple':
-            return self.async_show_menu(step_id='init',menu_options=['add_devices','interval'])
+            return self.async_show_menu(step_id='init',menu_options=['add_devices','import_airtag','interval'])
         return await self.async_step_interval(user_input)
 
     async def async_step_interval(self,user_input=None):
@@ -258,6 +259,44 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         choices=[{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in available.items()]
         return self.async_show_form(step_id='add_devices',data_schema=vol.Schema({
             vol.Required('devices'):vol.All(choice(choices,True),vol.Length(min=1))}),errors=errors)
+
+    async def async_step_import_airtag(self,user_input=None):
+        entry=self.config_entry
+        metadata=dict(entry.options.get('imported_airtags',{}))
+        options=[{'value':'new','label':'+'}]+[
+            {'value':key,'label':name} for key,name in metadata.items()]
+        errors={}
+        if user_input is not None:
+            target=user_input['target']
+            name=user_input.get('name','').strip()
+            if not user_input['authorized']:
+                errors['base']='authorization_required'
+            elif target!='new' and target not in metadata:
+                errors['base']='invalid_report'
+            elif target=='new' and len(metadata)>=100:
+                errors['base']='too_many_tags'
+            else:
+                key='imported_airtag_'+uuid4().hex if target=='new' else target
+                name=name or metadata.get(key,'AirTag')
+                try:
+                    point=await self.hass.async_add_executor_job(import_export,name,key,user_input['report'])
+                except ReportError:
+                    errors['base']='invalid_report'
+                else:
+                    cache=reports(self.hass,entry.entry_id)
+                    old=cache.get(key)
+                    if old is not None and old.observed>=point.observed:
+                        errors['base']='older_report'
+                    else:
+                        metadata[key]=point.name
+                        cache[key]=point
+                        return self.async_create_entry(title='',data={
+                            **entry.options,'imported_airtags':metadata})
+        return self.async_show_form(step_id='import_airtag',data_schema=vol.Schema({
+            vol.Required('target',default='new'):choice(options),
+            vol.Optional('name',default=''):str,
+            vol.Required('report'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            vol.Required('authorized',default=False):bool}),errors=errors)
 
     async def async_step_airtag_update(self,user_input=None):
         errors={}

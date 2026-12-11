@@ -11,10 +11,10 @@ Eine solche Datei setzt voraus, dass der Benutzer bereits rechtmäßig über Ber
 ## Einrichtung
 
 1. Separates Testsystem verwenden.
-2. FindMy Live hinzufügen → AirTag – verschlüsselter Bericht.
+2. Nach Apple-Einrichtung: Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → AirTag-Bericht importieren (manuell). + für neuen AirTag auswählen.
 3. Gerätenamen eingeben, JSON einfügen, Berechtigung bestätigen.
 4. FindMy Live öffnen. Es wird der neueste entschlüsselte Standort mit ursprünglichem Zeitstempel angezeigt.
-5. Über die Integrationseinstellungen einen neueren Bericht importieren. Nach einem vollständigen Neustart erneut importieren.
+5. Über dieselbe Option den vorhandenen AirTag auswählen und einen neueren Bericht importieren. Nach einem vollständigen Neustart erneut importieren.
 
 Der Import akzeptiert nur passende authentifizierte AES-GCM-Nutzdaten, keine ungültigen Koordinaten und keine weit in der Zukunft liegenden Zeitstempel. Ein entschlüsselbarer Bericht ist kein Beweis der Herkunft von Apple; der äußere Zeitstempel ist nicht durch den GCM-Tag geschützt. Ein synthetischer Testbericht ist kein echter AirTag-Standort.
 

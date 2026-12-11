@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev8 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev9 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -24,7 +24,7 @@ Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizen
 
 ## AirTag-Berichtimport (experimentell)
 
-[Importformat und Grenzen](docs/AIRTAG_REPORTS.md). Der manuelle AirTag-Berichtimport ist im vereinfachten Startassistenten für neue Einträge nicht mehr verfügbar. Bestehende Import-Einträge können weiterhin über Konfigurieren aktualisiert werden. Es handelt sich nicht um eine Live-Ortung: kein automatisches Schlüssel-Exportwerkzeug, keine Apple-Netzwerk-Anmeldung für Zubehör und kein automatischer Berichtabruf. Der letzte Standort bleibt im laufenden Prozess; Home Assistants Recorder kann Standortentitäten dauerhaft protokollieren. Nach vollständigem Neustart erneut importieren. Keine Schlüssel oder Berichte in Issues hochladen.
+[Importformat und Grenzen](docs/AIRTAG_REPORTS.md). Der manuelle AirTag-Berichtimport ist nach Apple-Einrichtung unter Konfigurieren → AirTag-Bericht importieren erreichbar. Bestehende separate Import-Einträge bleiben unterstützt. Es handelt sich nicht um eine Live-Ortung: kein automatisches Schlüssel-Exportwerkzeug, keine Apple-Netzwerk-Anmeldung für Zubehör und kein automatischer Berichtabruf. Der letzte Standort bleibt im laufenden Prozess; Home Assistants Recorder kann Standortentitäten dauerhaft protokollieren. Nach vollständigem Neustart erneut importieren. Keine Schlüssel oder Berichte in Issues hochladen.
 
 ## Karte und Gerätenamen
 
@@ -43,3 +43,7 @@ Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → Weiter
 ## Überarbeitete Oberfläche (dev8)
 
 Schlichte, an Home Assistant angepasste Oberfläche mit dessen Hell-/Dunkel-Theme, Gerätesymbolen, Akkuanzeige, Gerätezähler, klarer Auswahl und schwebenden Kartensteuerungen. Standortdetails zeigen ausschließlich die gemeldeten Daten (keine zusätzliche Adressabfrage). Der Kartenanbieter bleibt OpenStreetMap. Neue Modulkennung r7; Browser- und HA-Praxistest stehen noch aus.
+
+## AirTags im Apple-Eintrag (dev9)
+
+Unter Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → AirTag-Bericht importieren (manuell) lassen sich autorisierte verschlüsselte Berichte hinzufügen und aktualisieren. Die zwei Startoptionen Demo/Apple bleiben unverändert. Nur Name und zufällige ID werden in den Optionen gespeichert; private Schlüssel und Berichte nicht. Nach einem vollständigen Neustart sind die Berichte erneut zu importieren; die Namen bleiben erhalten. Dies ist kein direkter Abruf aus Apples Find-My-Netzwerk. Ein gewöhnlicher Apple-Login genügt nicht zur AirTag-Ortung. Home Assistants Recorder kann Standortentitäten protokollieren.

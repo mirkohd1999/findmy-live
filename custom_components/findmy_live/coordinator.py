@@ -6,6 +6,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from .providers import AuthRequired
 from .device_selection import selected_devices
+from .airtag_runtime import reports, visible_tags
 
 class LiveCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, client):
@@ -23,6 +24,7 @@ class LiveCoordinator(DataUpdateCoordinator):
             raise UpdateFailed('Location provider unavailable') from None
         if self.selected:
             incoming = {k:v for k,v in incoming.items() if k in self.selected}
+        incoming.update(visible_tags(self.entry.options.get('imported_airtags',{}), reports(self.hass,self.entry.entry_id)))
         result = dict(self.data or {})
         names = self.entry.options.get('device_names', self.entry.data.get('device_names', {}))
         for k, point in incoming.items():

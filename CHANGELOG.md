@@ -1,5 +1,12 @@
 # Native development
 
+## 0.3.0.dev9
+- Restore manual authorized AirTag report import in the Apple account options menu.
+- Keep Demo/Apple as the two initial choices. Add or update imported AirTags on the existing map.
+- Store only name and generated ID in options; decrypted points in RAM, unknown until reimport after restart.
+- Automatic accessory discovery and worldwide network fetch remain unimplemented; no Apple client dependencies added.
+
+
 ## 0.3.0.dev8
 - Restyle dashboard using native Home Assistant theme variables and responsive layout.
 - Device cards with model icons, battery bars and report timestamps; clear selected-device detail bar.

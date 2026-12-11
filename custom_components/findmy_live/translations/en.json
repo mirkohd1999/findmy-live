@@ -82,7 +82,8 @@
         "title": "Configure FindMy Live",
         "menu_options": {
           "add_devices": "Add more devices",
-          "interval": "Location polling interval"
+          "interval": "Location polling interval",
+          "import_airtag": "Import AirTag report (manual)"
         }
       },
       "airtag_update": {
@@ -105,13 +106,24 @@
         "data": {
           "devices": "Additional devices"
         }
+      },
+      "import_airtag": {
+        "title": "Add or update AirTag",
+        "description": "Only previously authorized encrypted reports with matching keys are supported. No automatic Apple retrieval. Select + for a new AirTag or an existing name. Import again after restart.",
+        "data": {
+          "target": "AirTag (+ = new)",
+          "name": "Display name (optional)",
+          "report": "Encrypted report with key (JSON)",
+          "authorized": "I am authorized to locate this accessory"
+        }
       }
     },
     "error": {
       "authorization_required": "Confirm your authorization.",
       "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
       "older_report": "This report is not newer than the existing report.",
-      "invalid_devices": "Choose at least one available device."
+      "invalid_devices": "Choose at least one available device.",
+      "too_many_tags": "At most 100 manual AirTag entries per account."
     },
     "abort": {
       "all_devices_selected": "All available devices are already selected for automatic setup.",

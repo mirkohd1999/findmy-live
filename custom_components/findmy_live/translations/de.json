@@ -82,7 +82,8 @@
         "title": "FindMy Live konfigurieren",
         "menu_options": {
           "add_devices": "Weitere Geräte hinzufügen",
-          "interval": "Standort-Abfrageintervall"
+          "interval": "Standort-Abfrageintervall",
+          "import_airtag": "AirTag-Bericht importieren (manuell)"
         }
       },
       "airtag_update": {
@@ -105,13 +106,24 @@
         "data": {
           "devices": "Weitere Geräte"
         }
+      },
+      "import_airtag": {
+        "title": "AirTag hinzufügen oder aktualisieren",
+        "description": "Nur bereits autorisiert erhaltene verschlüsselte Berichte mit passendem Schlüssel werden unterstützt. Kein automatischer Abruf über Apple. Wähle + für einen neuen AirTag oder einen vorhandenen Namen. Nach Neustart erneut importieren.",
+        "data": {
+          "target": "AirTag (+ = neu)",
+          "name": "Anzeigename (optional)",
+          "report": "Verschlüsselter Bericht mit Schlüssel (JSON)",
+          "authorized": "Ich bin zur Ortung berechtigt"
+        }
       }
     },
     "error": {
       "authorization_required": "Bitte bestätige deine Berechtigung.",
       "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
       "older_report": "Der Bericht ist nicht neuer als der vorhandene.",
-      "invalid_devices": "Bitte mindestens ein verfügbares Gerät auswählen."
+      "invalid_devices": "Bitte mindestens ein verfügbares Gerät auswählen.",
+      "too_many_tags": "Maximal 100 manuelle AirTag-Einträge pro Konto."
     },
     "abort": {
       "all_devices_selected": "Alle verfügbaren Geräte sind bereits zur automatischen Einrichtung ausgewählt.",
