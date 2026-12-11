@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev11 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev12 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -63,5 +63,8 @@ FindMy Live registriert zusätzlich zum Seitenmenü drei eigene Lovelace-Karten:
 
 Nach Aktualisierung und Home-Assistant-Neustart den Browser vollständig neu laden. Eigenes Dashboard öffnen → Bearbeiten → Karte hinzufügen → nach FindMy Live suchen. Im grafischen Editor die Geräte auswählen (leere Mehrfachauswahl = alle), Titel und bei der Standortkarte Höhe und Details einstellen. Kein YAML erforderlich. Karten lesen vorhandene HA-Entitäten; keine zusätzlichen periodischen Apple-Abfragen. Die manuelle Aktualisierung der Standortkarte nutzt den vorhandenen HA-Aktualisierungsdienst.
 
-Die Integration registriert den JavaScript-Moduleintrag automatisch beim Start. Falls Karten im Auswahldialog fehlen (z.B. alter Browser-/App-Cache), als Fallback in den Dashboard-Ressourcen die URL `/findmy_live_assets/cards.js?v=0.3.0.dev11` als JavaScript-Modul hinzufügen. In der HA-App gegebenenfalls das Frontend neu laden. Für Panel-Dashboards ist die explizite Ressourcendefinition zuverlässiger. Nur die Kartenbibliothek wird geladen, keine Zugangsdaten. Die Karten zeigen die dem jeweiligen HA-Benutzer zugänglichen Entitäten; Dashboard-Sichtbarkeit und Entitätszugriff entsprechend konfigurieren. Der Browser-Praxistest steht aus.
+Die Integration registriert das JavaScript-Modul beim Start als Lovelace-Ressource im Storage-Modus. YAML-Ressourcen bleiben unangetastet. Falls die automatische Registrierung nicht möglich ist, erscheint ein Hinweis im Systemprotokoll. Falls Karten im Auswahldialog fehlen (z.B. alter Browser-/App-Cache), als Fallback in den Dashboard-Ressourcen die URL `/findmy_live_assets/cards.js?v=0.3.0.dev12` als JavaScript-Modul hinzufügen. In der HA-App gegebenenfalls das Frontend neu laden. Für Panel-Dashboards ist die explizite Ressourcendefinition zuverlässiger. Nur die Kartenbibliothek wird geladen, keine Zugangsdaten. Die Karten zeigen die dem jeweiligen HA-Benutzer zugänglichen Entitäten; Dashboard-Sichtbarkeit und Entitätszugriff entsprechend konfigurieren. Der Browser-Praxistest steht aus.
 
+
+## Karten fehlen? (dev12)
+Einstellungen → Dashboards → ⋮ → Ressourcen. Dort muss `/findmy_live_assets/cards.js?v=0.3.0.dev12` als JavaScript-Modul stehen. Wenn nicht, manuell hinzufügen. Bestehende FindMy-Live-Ressource aktualisieren, nicht doppelt hinzufügen. Andere Ressourcen nicht verändern. Danach Browser/App vollständig neu laden. Bei 404 bitte den installierten Zweig und die Version prüfen. Das Hauptrepository main enthält diese Karten nicht.
