@@ -36,14 +36,14 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if mode=='demo':
                 await self.async_set_unique_id('native_demo')
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title='FindMy Live Demo',data={'mode':'demo','storage_id':uuid4().hex,'interval':120})
+                return self.async_create_entry(title='FindMy Live Demo',data={'mode':'demo','storage_id':uuid4().hex,'interval':30})
             if mode=='local':
                 return await self.async_step_local()
             if mode=='airtag_import':
-                self.settings={'mode':'airtag_import','storage_id':uuid4().hex,'interval':120}
+                self.settings={'mode':'airtag_import','storage_id':uuid4().hex,'interval':30}
                 return await self.async_step_airtag_import()
             if mode=='apple':
-                self.settings={'mode':'apple','storage_id':uuid4().hex,'interval':120}
+                self.settings={'mode':'apple','storage_id':uuid4().hex,'interval':30}
                 return await self.async_step_login()
             return self.async_abort(reason='apple_not_implemented')
         return self.async_show_form(step_id='user',data_schema=vol.Schema({vol.Required('mode'):choice([
@@ -66,7 +66,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors['base']='invalid_sources'
         return self.async_show_form(step_id='local',data_schema=vol.Schema({
             vol.Required('selected'):vol.All(choice(options,True),vol.Length(min=1)),
-            vol.Required('interval',default=30):vol.All(vol.Coerce(int),vol.Range(min=15,max=1800))}),errors=errors)
+            vol.Required('interval',default=30):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}),errors=errors)
 
     async def _discard(self):
         if self.client:
@@ -142,7 +142,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             selected=list(user_input['selected'])
             if selected and set(selected)<=set(self.devices):
                 self.settings['selected']=selected
-                self.settings.setdefault('interval',120)
+                self.settings.setdefault('interval',30)
                 self.original_names={key:self.devices[key].name for key in selected}
                 return await self.async_step_device_name() if user_input.get('rename') else await self._finish_devices()
             errors['base']='invalid_sources'
@@ -195,7 +195,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 except ReportError:
                     errors['base']='invalid_report'
                 else:
-                    data={'mode':'airtag_import','storage_id':self.settings['storage_id'],'interval':120,'name':point.name}
+                    data={'mode':'airtag_import','storage_id':self.settings['storage_id'],'interval':30,'name':point.name}
                     runtime_clients(self.hass)[data['storage_id']]=ImportedAirTag(point)
                     if self.reauth:
                         return self.async_update_reload_and_abort(self._get_reauth_entry(),data=data)
@@ -224,7 +224,7 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         if user_input:
             return self.async_create_entry(title='',data=user_input)
         return self.async_show_form(step_id='init',data_schema=vol.Schema({
-            vol.Required('interval',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=15,max=1800))}))
+            vol.Required('interval',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
 
     async def async_step_airtag_update(self,user_input=None):
         errors={}

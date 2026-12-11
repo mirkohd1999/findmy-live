@@ -1,7 +1,7 @@
 {
   "domain": "findmy_live",
   "name": "FindMy Live (Native development)",
-  "version": "0.3.0.dev5",
+  "version": "0.3.0.dev6",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "cloud_polling",

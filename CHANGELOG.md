@@ -1,5 +1,11 @@
 # Native development
 
+## 0.3.0.dev6
+- Default device polling every 30 seconds; configurable from 30 to 1800 seconds.
+- Preserve existing polling preferences and clamp scheduler bounds.
+- Apple report cadence may differ; manual AirTag imports do not become live reports.
+
+
 ## 0.3.0.dev5
 - Simplify entry setup to Demo or Apple; discover devices after login.
 - Preselect discovered devices, automatic 120-second default interval, optional names on one page.

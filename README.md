@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev5 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev6 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -28,8 +28,10 @@ Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizen
 
 ## Karte und Gerätenamen
 
-Beim Start stehen nur Demo und Apple zur Auswahl. Nach Anmeldung und gegebenenfalls 2FA werden die verfügbaren Apple-Geräte angezeigt. Alle sind bei Neueinrichtung vorausgewählt; Namen lassen sich optional gemeinsam auf einer Seite bearbeiten. Intervall (120 Sekunden) und Anzeige werden automatisch eingerichtet. Freigegebene Familiengeräte können bei Neueinrichtung in der Auswahl erscheinen. Der Name erscheint auf der Karte und bei neu angelegten Geräten in Home Assistant. AirTag-Berichtimporte besitzen bereits ein Namensfeld.
+Beim Start stehen nur Demo und Apple zur Auswahl. Nach Anmeldung und gegebenenfalls 2FA werden die verfügbaren Apple-Geräte angezeigt. Alle sind bei Neueinrichtung vorausgewählt; Namen lassen sich optional gemeinsam auf einer Seite bearbeiten. Intervall (30 Sekunden) und Anzeige werden automatisch eingerichtet. Freigegebene Familiengeräte können bei Neueinrichtung in der Auswahl erscheinen. Der Name erscheint auf der Karte und bei neu angelegten Geräten in Home Assistant. AirTag-Berichtimporte besitzen bereits ein Namensfeld.
 
 Die neue Oberfläche zeigt im Kopf **Map r6**. Falls du noch ein Koordinatengitter siehst, aktualisiere das Paket, starte Home Assistant neu und lade die Seite erneut. OpenStreetMap muss im Browser erreichbar sein. Wenn Kacheln nicht geladen werden, zeigt die Karte nach spätestens 15 Sekunden einen Hinweis. Mit **Karte neu laden** kannst du es erneut versuchen. Kein anderer Kartenanbieter und keine zusätzliche Bibliothek.
 
 Die technischen Abfrageintervalle können nach der Einrichtung unter Konfigurieren geändert werden. Nach einem Neustart genügt die erneute Anmeldung, sofern alle zuvor gewählten Geräte verfügbar sind. Automatische AirTag-Erkennung ist noch nicht implementiert.
+
+Standortabfrage: Standard 30 Sekunden bei neuen Einträgen; unter Konfigurieren sind 30–1800 Sekunden wählbar. Bestehende Intervalle bleiben erhalten. Apple liefert nicht bei jeder Abfrage einen neuen Standort und kann häufige Anfragen begrenzen. Bei Fehlern ein längeres Intervall wählen. Manuell importierte AirTag-Berichte werden dadurch nicht automatisch erneuert.
