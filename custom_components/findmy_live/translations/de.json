@@ -79,9 +79,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Aktualisierung einstellen",
-        "data": {
-          "interval": "Aktualisierungsintervall (Sekunden)"
+        "title": "FindMy Live konfigurieren",
+        "menu_options": {
+          "add_devices": "Weitere Geräte hinzufügen",
+          "interval": "Standort-Abfrageintervall"
         }
       },
       "airtag_update": {
@@ -91,12 +92,32 @@
           "report": "Berichtsexport (JSON)",
           "authorized": "Ich bin zur Ortung berechtigt"
         }
+      },
+      "interval": {
+        "title": "Aktualisierung einstellen",
+        "data": {
+          "interval": "Aktualisierungsintervall (Sekunden)"
+        }
+      },
+      "add_devices": {
+        "title": "Weitere Geräte hinzufügen",
+        "description": "Wähle die bisher nicht eingerichteten Geräte. Bereits eingebundene Geräte bleiben erhalten.",
+        "data": {
+          "devices": "Weitere Geräte"
+        }
       }
     },
     "error": {
       "authorization_required": "Bitte bestätige deine Berechtigung.",
       "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
-      "older_report": "Der Bericht ist nicht neuer als der vorhandene."
+      "older_report": "Der Bericht ist nicht neuer als der vorhandene.",
+      "invalid_devices": "Bitte mindestens ein verfügbares Gerät auswählen."
+    },
+    "abort": {
+      "all_devices_selected": "Alle verfügbaren Geräte sind bereits zur automatischen Einrichtung ausgewählt.",
+      "reconnect_required": "Bitte zuerst den Apple-Account erneut verbinden.",
+      "discovery_failed": "Geräte konnten nicht geladen werden. Prüfe die Apple-Verbindung.",
+      "no_new_devices": "Apple meldet derzeit keine weiteren verfügbaren Geräte."
     }
   },
   "entity": {

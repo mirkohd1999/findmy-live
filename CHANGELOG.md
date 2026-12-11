@@ -1,5 +1,11 @@
 # Native development
 
+## 0.3.0.dev7
+- Add previously skipped or newly discovered Apple devices from the options menu.
+- Preserve configured devices, aliases, and polling preferences; add new device IDs without storing credentials.
+- No automatic AirTag discovery; live Home Assistant validation pending.
+
+
 ## 0.3.0.dev6
 - Default device polling every 30 seconds; configurable from 30 to 1800 seconds.
 - Preserve existing polling preferences and clamp scheduler bounds.

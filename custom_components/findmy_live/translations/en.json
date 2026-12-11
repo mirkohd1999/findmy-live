@@ -79,9 +79,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Update settings",
-        "data": {
-          "interval": "Update interval (seconds)"
+        "title": "Configure FindMy Live",
+        "menu_options": {
+          "add_devices": "Add more devices",
+          "interval": "Location polling interval"
         }
       },
       "airtag_update": {
@@ -91,12 +92,32 @@
           "report": "Report export (JSON)",
           "authorized": "I am authorized to locate this accessory"
         }
+      },
+      "interval": {
+        "title": "Update settings",
+        "data": {
+          "interval": "Update interval (seconds)"
+        }
+      },
+      "add_devices": {
+        "title": "Add more devices",
+        "description": "Choose devices not yet configured. Existing devices are retained.",
+        "data": {
+          "devices": "Additional devices"
+        }
       }
     },
     "error": {
       "authorization_required": "Confirm your authorization.",
       "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
-      "older_report": "This report is not newer than the existing report."
+      "older_report": "This report is not newer than the existing report.",
+      "invalid_devices": "Choose at least one available device."
+    },
+    "abort": {
+      "all_devices_selected": "All available devices are already selected for automatic setup.",
+      "reconnect_required": "Reconnect the Apple account first.",
+      "discovery_failed": "Could not load devices. Check the Apple connection.",
+      "no_new_devices": "Apple currently reports no additional available devices."
     }
   },
   "entity": {

@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev6 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev7 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -35,3 +35,7 @@ Die neue Oberfläche zeigt im Kopf **Map r6**. Falls du noch ein Koordinatengitt
 Die technischen Abfrageintervalle können nach der Einrichtung unter Konfigurieren geändert werden. Nach einem Neustart genügt die erneute Anmeldung, sofern alle zuvor gewählten Geräte verfügbar sind. Automatische AirTag-Erkennung ist noch nicht implementiert.
 
 Standortabfrage: Standard 30 Sekunden bei neuen Einträgen; unter Konfigurieren sind 30–1800 Sekunden wählbar. Bestehende Intervalle bleiben erhalten. Apple liefert nicht bei jeder Abfrage einen neuen Standort und kann häufige Anfragen begrenzen. Bei Fehlern ein längeres Intervall wählen. Manuell importierte AirTag-Berichte werden dadurch nicht automatisch erneuert.
+
+## Weitere Geräte nachträglich hinzufügen
+
+Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → Weitere Geräte hinzufügen. Die Liste wird vom verbundenen Apple-Account neu abgefragt. Wähle die gewünschten bisher nicht eingebundenen Geräte und speichere. Vorhandene Geräte, Namen und Abfrageintervalle bleiben erhalten. Die Integration lädt sich neu, neue Entitäten erscheinen automatisch. Falls die RAM-Sitzung abgelaufen ist, zuerst erneut anmelden. Nur vom Apple-Client gemeldete Geräte sind verfügbar; automatische AirTag-Erkennung ist noch nicht implementiert.

@@ -5,11 +5,12 @@ import logging
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from .providers import AuthRequired
+from .device_selection import selected_devices
 
 class LiveCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, client):
         self.client, self.entry = client, entry
-        self.selected = set(entry.data.get('selected', []))
+        self.selected = set(selected_devices(entry.data,entry.options))
         super().__init__(hass, logging.getLogger(__name__), name='FindMy Live',
                          config_entry=entry, update_interval=timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30))))))
 

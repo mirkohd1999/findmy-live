@@ -9,6 +9,7 @@ from .const import DOMAIN
 from .providers import eligible, Apple, ImportedAirTag, runtime_clients
 from .airtag_report import import_export, ReportError
 from .apple_web import AppleError
+from .device_selection import available_additions, add_devices
 
 _LOGGER=logging.getLogger(__name__)
 
@@ -221,10 +222,42 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
     async def async_step_init(self,user_input=None):
         if self.config_entry.data['mode']=='airtag_import':
             return await self.async_step_airtag_update(user_input)
-        if user_input:
-            return self.async_create_entry(title='',data=user_input)
-        return self.async_show_form(step_id='init',data_schema=vol.Schema({
+        if self.config_entry.data['mode']=='apple':
+            return self.async_show_menu(step_id='init',menu_options=['add_devices','interval'])
+        return await self.async_step_interval(user_input)
+
+    async def async_step_interval(self,user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(title='',data={**self.config_entry.options,**user_input})
+        return self.async_show_form(step_id='interval',data_schema=vol.Schema({
             vol.Required('interval',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
+
+    async def async_step_add_devices(self,user_input=None):
+        entry=self.config_entry
+        if not entry.data.get('selected'):
+            return self.async_abort(reason='all_devices_selected')
+        if user_input is None:
+            client=runtime_clients(self.hass).get(entry.data['storage_id'])
+            if client is None:
+                return self.async_abort(reason='reconnect_required')
+            try:
+                self.discovered=await client.read()
+            except Exception:
+                return self.async_abort(reason='discovery_failed')
+        available=available_additions(entry.data,entry.options,self.discovered)
+        if not available:
+            return self.async_abort(reason='no_new_devices')
+        errors={}
+        if user_input is not None:
+            try:
+                options=add_devices(entry.data,entry.options,user_input['devices'],self.discovered)
+            except ValueError:
+                errors['base']='invalid_devices'
+            else:
+                return self.async_create_entry(title='',data=options)
+        choices=[{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in available.items()]
+        return self.async_show_form(step_id='add_devices',data_schema=vol.Schema({
+            vol.Required('devices'):vol.All(choice(choices,True),vol.Length(min=1))}),errors=errors)
 
     async def async_step_airtag_update(self,user_input=None):
         errors={}
