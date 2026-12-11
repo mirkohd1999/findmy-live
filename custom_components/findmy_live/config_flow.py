@@ -290,6 +290,9 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
                     else:
                         metadata[key]=point.name
                         cache[key]=point
+                        # Same-name report updates may not trigger an options reload.
+                        if key in entry.options.get('imported_airtags',{}) and getattr(entry,'runtime_data',None) is not None:
+                            await entry.runtime_data.async_request_refresh()
                         return self.async_create_entry(title='',data={
                             **entry.options,'imported_airtags':metadata})
         return self.async_show_form(step_id='import_airtag',data_schema=vol.Schema({
