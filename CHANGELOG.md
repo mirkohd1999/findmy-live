@@ -1,5 +1,13 @@
 # Native development
 
+## 0.3.0.dev8
+- Restyle dashboard using native Home Assistant theme variables and responsive layout.
+- Device cards with model icons, battery bars and report timestamps; clear selected-device detail bar.
+- Floating zoom and center controls, device count, and refresh progress.
+- Keep OpenStreetMap and existing location logic; new r7 module avoids stale custom elements.
+- No additional libraries or geocoding service. Browser validation pending.
+
+
 ## 0.3.0.dev7
 - Add previously skipped or newly discovered Apple devices from the options menu.
 - Preserve configured devices, aliases, and polling preferences; add new device IDs without storing credentials.
