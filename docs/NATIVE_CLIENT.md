@@ -23,3 +23,7 @@
 
 ## Offene technische Voraussetzung
 Apple bietet öffentlich das Find My Network Accessory Program zur Integration von Zubehör an, aber keine allgemeine dokumentierte API für den oben beschriebenen Apple-Account-Abruf. Siehe https://developer.apple.com/find-my/. Der experimentelle Web-Client implementiert den öffentlich beschriebenen Ablauf für Geräte (SRP, 2FA, accountLogin, Find-Me-Geräte). Er enthält keine eigene Find-My-Netzwerk-Berichtsanbindung für AirTags. Der Web-Client ist nicht mit einem echten Account validiert, nicht kryptografisch auditiert und unterstützt keine weiteren Anmeldeverfahren. Die Entwicklung darf daher nicht als funktionierende stabile Apple-Integration ausgegeben werden. Vor Freigabe müssen insbesondere die Apple-spezifischen SRP-Beweisformate, Fehlerantworten und aktuellen Anforderungen an die Web-Anmeldung geprüft werden.
+
+## Zwischenstand dev3
+
+Lokale Entschlüsselung autorisierter verschlüsselter AirTag-Berichte und manueller Import sind implementiert. Automatisches Beschaffen der passenden Schlüssel und automatische Apple-Netzwerkabfrage bleiben offen. Siehe AIRTAG_REPORTS.md. Keine Live-Freigabe.

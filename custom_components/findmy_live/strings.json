@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – native development",
-        "description": "The native Apple web client is experimental and has not been validated with a real Apple account. Use a separate test system. AirTags are not supported yet.",
+        "description": "The native Apple web client is experimental. AirTag reports can be imported manually; no automatic fetch.",
         "data": {
           "mode": "Source"
         }
@@ -39,12 +39,24 @@
           "selected": "Devices",
           "interval": "Polling interval (seconds)"
         }
+      },
+      "airtag_import": {
+        "title": "Import your AirTag report",
+        "description": "Paste an authorized encrypted report export with its matching private key. See the project documentation for the format. No automatic Apple fetch. Keys are not saved to the configuration entry.",
+        "data": {
+          "name": "Device name",
+          "report": "Report export (JSON)",
+          "authorized": "I am authorized to locate this accessory"
+        }
       }
     },
     "error": {
       "invalid_sources": "Choose available GPS entities.",
       "apple_failed": "Apple request failed. Check System → Logs for the phase and HTTP status.",
-      "invalid_code": "Enter a six-digit code."
+      "invalid_code": "Enter a six-digit code.",
+      "authorization_required": "Confirm your authorization.",
+      "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
+      "older_report": "This report is not newer than the existing report."
     },
     "abort": {
       "already_configured": "Already configured.",
@@ -63,7 +75,20 @@
         "data": {
           "interval": "Update interval (seconds)"
         }
+      },
+      "airtag_update": {
+        "title": "Import newer AirTag report",
+        "description": "Only newer reports are accepted. Keys are not saved in the configuration entry.",
+        "data": {
+          "report": "Report export (JSON)",
+          "authorized": "I am authorized to locate this accessory"
+        }
       }
+    },
+    "error": {
+      "authorization_required": "Confirm your authorization.",
+      "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
+      "older_report": "This report is not newer than the existing report."
     }
   },
   "entity": {

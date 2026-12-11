@@ -1,5 +1,12 @@
 # Native development
 
+## 0.3.0.dev3
+- Add independent offline encrypted AirTag report decoder and authorized GUI import/update.
+- Preserve original observation time and keep keys/reports out of config entries.
+- Use existing Home Assistant cryptography primitives.
+- No automatic Apple accessory key export, network report retrieval, or AirTag sound. Live validation pending.
+
+
 ## 0.3.0.dev2
 - Experimental own Apple web sign-in, SRP, trusted-device verification and Find My device requests.
 - RAM-only session handoff and reauthentication after restart.

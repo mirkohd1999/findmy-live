@@ -16,13 +16,13 @@ async def async_setup(hass, config):
     return True
 
 async def async_setup_entry(hass,entry):
-    if entry.data.get('mode') not in ('local','demo','apple'):
+    if entry.data.get('mode') not in ('local','demo','apple','airtag_import'):
         raise ConfigEntryNotReady('Use a clean test installation for the native development branch')
-    apple=entry.data['mode']=='apple'
+    apple=entry.data['mode'] in ('apple','airtag_import')
     if apple:
         client=runtime_clients(hass).get(entry.data['storage_id'])
         if client is None:
-            raise ConfigEntryAuthFailed('Reconnect after Home Assistant restart')
+            raise ConfigEntryAuthFailed('Reconnect Apple account or reimport report after Home Assistant restart')
     else:
         client=provider(hass,entry.data)
         await client.open()
@@ -60,7 +60,7 @@ async def async_setup_entry(hass,entry):
 async def async_unload_entry(hass,entry):
     if not await hass.config_entries.async_unload_platforms(entry,PLATFORMS):
         return False
-    if entry.data['mode']!='apple':
+    if entry.data['mode'] not in ('apple','airtag_import'):
         await entry.runtime_data.client.close()
     data=hass.data[DOMAIN]
     data['entries'].discard(entry.entry_id)
@@ -69,7 +69,7 @@ async def async_unload_entry(hass,entry):
     return True
 
 async def async_remove_entry(hass,entry):
-    if entry.data.get('mode')=='apple':
+    if entry.data.get('mode') in ('apple','airtag_import'):
         await remove_client(hass,entry.data['storage_id'])
 
 async def async_migrate_entry(hass,entry):

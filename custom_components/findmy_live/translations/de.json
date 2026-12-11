@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – Eigenentwicklung",
-        "description": "Der eigene Apple-Webclient ist experimentell und noch nicht mit einem echten Apple-Konto geprüft. Verwende zunächst ein separates Testsystem. AirTags sind noch nicht unterstützt.",
+        "description": "Der eigene Apple-Webclient ist experimentell. AirTag-Berichte können manuell importiert werden; kein automatischer Abruf.",
         "data": {
           "mode": "Quelle"
         }
@@ -39,12 +39,24 @@
           "selected": "Geräte",
           "interval": "Abfrageintervall (Sekunden)"
         }
+      },
+      "airtag_import": {
+        "title": "Eigenen AirTag-Bericht importieren",
+        "description": "Füge einen bereits autorisiert exportierten verschlüsselten Bericht mit passendem privatem Schlüssel ein. Das Importformat steht in der Projektdokumentation. Kein automatischer Apple-Abruf. Schlüssel werden nicht im Konfigurationseintrag gespeichert.",
+        "data": {
+          "name": "Gerätename",
+          "report": "Berichtsexport (JSON)",
+          "authorized": "Ich bin zur Ortung berechtigt"
+        }
       }
     },
     "error": {
       "invalid_sources": "Bitte verfügbare GPS-Entitäten auswählen.",
       "apple_failed": "Apple-Anfrage fehlgeschlagen. Unter System → Protokolle den Fehlerabschnitt und HTTP-Status prüfen.",
-      "invalid_code": "Bitte einen sechsstelligen Code eingeben."
+      "invalid_code": "Bitte einen sechsstelligen Code eingeben.",
+      "authorization_required": "Bitte bestätige deine Berechtigung.",
+      "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
+      "older_report": "Der Bericht ist nicht neuer als der vorhandene."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet.",
@@ -63,7 +75,20 @@
         "data": {
           "interval": "Aktualisierungsintervall (Sekunden)"
         }
+      },
+      "airtag_update": {
+        "title": "Neueren AirTag-Bericht importieren",
+        "description": "Nur neuere Berichte übernehmen. Der Schlüssel bleibt nicht im Konfigurationseintrag.",
+        "data": {
+          "report": "Berichtsexport (JSON)",
+          "authorized": "Ich bin zur Ortung berechtigt"
+        }
       }
+    },
+    "error": {
+      "authorization_required": "Bitte bestätige deine Berechtigung.",
+      "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
+      "older_report": "Der Bericht ist nicht neuer als der vorhandene."
     }
   },
   "entity": {

@@ -6,7 +6,8 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 from .const import DOMAIN
-from .providers import eligible, Apple, runtime_clients
+from .providers import eligible, Apple, ImportedAirTag, runtime_clients
+from .airtag_report import import_export, ReportError
 from .apple_web import AppleError
 
 _LOGGER=logging.getLogger(__name__)
@@ -38,6 +39,9 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title='FindMy Live Demo',data={'mode':'demo','storage_id':uuid4().hex,'interval':120})
             if mode=='local':
                 return await self.async_step_local()
+            if mode=='airtag_import':
+                self.settings={'mode':'airtag_import','storage_id':uuid4().hex,'interval':120}
+                return await self.async_step_airtag_import()
             if mode=='apple':
                 self.settings={'mode':'apple','storage_id':uuid4().hex,'interval':120}
                 return await self.async_step_login()
@@ -45,7 +49,8 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id='user',data_schema=vol.Schema({vol.Required('mode'):choice([
             {'value':'demo','label':'Demo'},
             {'value':'local','label':'Home Assistant GPS'},
-            {'value':'apple','label':'Apple – experimental / experimentell'}])}))
+            {'value':'apple','label':'Apple – experimental / experimentell'},
+            {'value':'airtag_import','label':'AirTag – encrypted report import / verschlüsselter Bericht'}])}))
 
     async def async_step_local(self,user_input=None):
         options=[{'value':s.entity_id,'label':s.name} for s in self.hass.states.async_all('device_tracker') if eligible(s)]
@@ -152,8 +157,32 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required('selected',default=default):vol.All(choice(options,True),vol.Length(min=1)),
             vol.Required('interval',default=self.settings.get('interval',120)):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}),errors=errors)
 
+    async def async_step_airtag_import(self,user_input=None):
+        errors={}
+        if user_input:
+            if not user_input['authorized']:
+                errors['base']='authorization_required'
+            else:
+                try:
+                    point=await self.hass.async_add_executor_job(import_export,user_input['name'],self.settings['storage_id'],user_input['report'])
+                except ReportError:
+                    errors['base']='invalid_report'
+                else:
+                    data={'mode':'airtag_import','storage_id':self.settings['storage_id'],'interval':120,'name':point.name}
+                    runtime_clients(self.hass)[data['storage_id']]=ImportedAirTag(point)
+                    if self.reauth:
+                        return self.async_update_reload_and_abort(self._get_reauth_entry(),data=data)
+                    return self.async_create_entry(title='FindMy Live – '+point.name,data=data)
+        return self.async_show_form(step_id='airtag_import',data_schema=vol.Schema({
+            vol.Required('name',default=self.settings.get('name','AirTag')):str,
+            vol.Required('report'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            vol.Required('authorized',default=False):bool}),errors=errors)
+
     async def async_step_reauth(self,entry_data):
         self.reauth=True
+        if entry_data.get('mode')=='airtag_import':
+            self.settings={key:entry_data[key] for key in ('mode','storage_id','name')}
+            return await self.async_step_airtag_import()
         self.settings={key:entry_data[key] for key in ('mode','storage_id','interval','family','selected') if key in entry_data}
         return await self.async_step_login()
 
@@ -163,7 +192,32 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 class FindMyOptions(config_entries.OptionsFlowWithReload):
     async def async_step_init(self,user_input=None):
+        if self.config_entry.data['mode']=='airtag_import':
+            return await self.async_step_airtag_update(user_input)
         if user_input:
             return self.async_create_entry(title='',data=user_input)
         return self.async_show_form(step_id='init',data_schema=vol.Schema({
             vol.Required('interval',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=15,max=1800))}))
+
+    async def async_step_airtag_update(self,user_input=None):
+        errors={}
+        data=self.config_entry.data
+        if user_input:
+            if not user_input['authorized']:
+                errors['base']='authorization_required'
+            else:
+                try:
+                    point=await self.hass.async_add_executor_job(import_export,data['name'],data['storage_id'],user_input['report'])
+                except ReportError:
+                    errors['base']='invalid_report'
+                else:
+                    old=runtime_clients(self.hass).get(data['storage_id'])
+                    if old is not None and old.point.observed >= point.observed:
+                        errors['base']='older_report'
+                    else:
+                        runtime_clients(self.hass)[data['storage_id']]=ImportedAirTag(point)
+                        # No report or key is returned in options data.
+                        return self.async_create_entry(title='',data={})
+        return self.async_show_form(step_id='airtag_update',data_schema=vol.Schema({
+            vol.Required('report'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            vol.Required('authorized',default=False):bool}),errors=errors)

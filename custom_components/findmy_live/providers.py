@@ -95,6 +95,20 @@ class Apple:
             session,self.session=self.session,None
             await self.run(session.close)
 
+class ImportedAirTag:
+    """Last imported report only; no fabricated live location or network polling."""
+    def __init__(self,point):
+        self.point=point
+
+    async def open(self):
+        pass
+
+    async def read(self):
+        return {self.point.key:self.point}
+
+    async def close(self):
+        pass
+
 def runtime_clients(hass):
     return hass.data.setdefault('findmy_live_native_clients',{})
 
