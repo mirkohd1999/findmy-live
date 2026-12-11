@@ -4,7 +4,7 @@
 
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-> **0.2.0b6 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+> **0.2.0b7 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
 
 [Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
 
@@ -22,7 +22,7 @@
 
 1. Backup erstellen. Ein separates Testsystem wird empfohlen.
 2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
-3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b6 auswählen, sobald das Vorabrelease verfügbar ist.
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b7 auswählen, sobald das Vorabrelease verfügbar ist.
 4. Integration installieren, Home Assistant neu starten.
 5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
 6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Die OpenStreetMap-Straßenkarte wird automatisch geladen.
@@ -32,7 +32,7 @@ Ohne HACS/Marketplace: Ordner custom_components/findmy_live mit einem Dateimanag
 
 ## AirTags
 
-Apple bietet keine öffentliche Schnittstelle zum automatischen Auflisten aller AirTags im Apple-Account. FindMy Live kann vorhandene, autorisiert exportierte FindMy.py-Zubehördateien einlesen. Diese enthalten sensible Daten. Nicht an Dritte weitergeben und nicht auf GitHub hochladen. Im Assistenten AirTag wählen, Apple-Anmeldung bestätigen, den Inhalt einer eigenen kompatiblen JSON-Datei einfügen und Berechtigung bestätigen. Weitere Dateien können im selben Assistenten hinzugefügt werden. Die Standortabfrage benötigt keinen laufenden Mac, aber die Beschaffung einer kompatiblen Datei ist abhängig von macOS und kann auf aktuellen Geräten nicht möglich sein. Eine grafische Export-App ist nicht enthalten. Es gibt keine Unterstützung für beliebige fremde Tags oder geteilte AirTags ohne kompatiblen Export. Auch mit gültigen Daten können Berichte verspätet sein oder fehlen.
+Apple bietet keine öffentliche Schnittstelle zum automatischen Auflisten aller AirTags im Apple-Account. FindMy Live kann vorhandene, autorisiert exportierte FindMy.py-Zubehördateien einlesen. Diese enthalten sensible Daten. Nicht an Dritte weitergeben und nicht auf GitHub hochladen. Der manuelle AirTag-Import ist für neue Einträge im vereinfachten Startassistenten nicht mehr verfügbar. Bestehende Einträge bleiben unterstützt. Die Standortabfrage benötigt keinen laufenden Mac, aber die Beschaffung einer kompatiblen Datei ist abhängig von macOS und kann auf aktuellen Geräten nicht möglich sein. Eine grafische Export-App ist nicht enthalten. Es gibt keine Unterstützung für beliebige fremde Tags oder geteilte AirTags ohne kompatiblen Export. Auch mit gültigen Daten können Berichte verspätet sein oder fehlen.
 
 ## Datenschutz und Grenzen
 
@@ -70,6 +70,10 @@ Die Karte ist automatisch aktiv und benötigt keinen API-Schlüssel. Wenn keine 
 
 Die Beta-4-Migration entfernt Passwörter aus den aktiven Konfigurationseinträgen, nicht aus früheren Backups oder anderen Kopien. Sitzungstoken bleiben geheim. Eine vollständig speicherfreie Anmeldung über Neustarts ist in dieser Version nicht vorgesehen. Bei AirTag-Sitzungsablauf kann eine neue Anmeldung nötig sein.
 
-## Karte und Gerätenamen (Beta 6)
+## Karte und Gerätenamen
 
-Nach der Geräteauswahl kannst du jedem Apple-Gerät einen eigenen Anzeigenamen geben. Beim Zubehörimport steht ebenfalls ein Namensfeld zur Verfügung. Die Anzeigenamen erscheinen auf der Karte und bei neu angelegten Geräten. Die neue Kartenoberfläche zeigt **Map r6** im Kopf. Aktualisiere das Paket, starte Home Assistant neu und lade den Browser erneut. Wenn OpenStreetMap nicht erreichbar ist, zeigt das Panel eine Fehlermeldung. **Karte neu laden** startet einen neuen Versuch.
+Nach der Geräteauswahl kannst du optional auf einer gemeinsamen Seite eigene Anzeigenamen vergeben. Die Anzeigenamen erscheinen auf der Karte und bei neu angelegten Geräten. Die neue Kartenoberfläche zeigt **Map r6** im Kopf. Aktualisiere das Paket, starte Home Assistant neu und lade den Browser erneut. Wenn OpenStreetMap nicht erreichbar ist, zeigt das Panel eine Fehlermeldung. **Karte neu laden** startet einen neuen Versuch.
+
+## Einfacher Einrichtungsassistent (Beta 7)
+
+Demo oder Apple wählen, bei Apple anmelden, gegebenenfalls 2FA eingeben und anschließend gewünschte Geräte auswählen. Bei der Ersteinrichtung sind die verfügbaren Geräte vorausgewählt, einschließlich freigegebener Familiengeräte, soweit Apple sie meldet. Das Standardintervall beträgt 120 Sekunden; es lässt sich später unter Konfigurieren ändern. Namen sind optional auf einer gemeinsamen Seite editierbar. Bei erneuter Anmeldung bleibt die bisherige Auswahl erhalten, wenn alle ausgewählten Geräte verfügbar sind. Der Hauptzweig verwendet weiterhin die bisherigen Apple-Bibliotheken; eine automatische AirTag-Erkennung ist nicht implementiert.

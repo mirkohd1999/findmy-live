@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Willkommen bei FindMy Live",
-        "description": "Wähle deine Standortquelle. Nur eigene oder ausdrücklich autorisierte Geräte verbinden.",
+        "description": "Wähle Demo oder alle Apple-Geräte. Nach der Apple-Anmeldung wählst du die gewünschten verfügbaren Geräte. AirTags können nicht automatisch erkannt werden.",
         "data": {
           "mode": "Gerätetyp"
         }
@@ -13,8 +13,7 @@
         "description": "Das Apple-Passwort und der Bestätigungscode werden nicht im Konfigurationseintrag gespeichert. Die Account-Adresse und vertrauliche Sitzungsdaten bleiben lokal erhalten. Nach Ablauf der Sitzung erneut anmelden.",
         "data": {
           "email": "Apple Account",
-          "password": "Passwort",
-          "family": "Freigegebene Familiengeräte anzeigen"
+          "password": "Passwort"
         }
       },
       "method": {
@@ -35,8 +34,9 @@
         "title": "Geräte auswählen",
         "data": {
           "devices": "Geräte",
-          "interval": "Abfrageintervall in Sekunden (60–1800)"
-        }
+          "rename": "Eigene Gerätenamen vergeben (optional)"
+        },
+        "description": "Wähle die Geräte, die du verwenden möchtest. Die verfügbaren Geräte sind bei der ersten Einrichtung vorausgewählt."
       },
       "accessory": {
         "title": "Eigenen AirTag importieren",
@@ -50,7 +50,7 @@
       },
       "device_name": {
         "title": "Gerätenamen vergeben",
-        "description": "Gerät {number} von {total}: {device}. Du kannst den vorgeschlagenen Namen behalten oder einen eigenen Namen eingeben.",
+        "description": "Ändere die Anzeigenamen bei Bedarf oder behalte die vorgeschlagenen Namen.",
         "data": {
           "name": "Anzeigename"
         }
@@ -70,7 +70,8 @@
       "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
       "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
       "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle.",
-      "invalid_name": "Bitte einen Namen mit 1–100 Zeichen eingeben."
+      "invalid_name": "Bitte einen Namen mit 1–100 Zeichen eingeben.",
+      "invalid_sources": "Bitte mindestens ein verfügbares Gerät auswählen."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",

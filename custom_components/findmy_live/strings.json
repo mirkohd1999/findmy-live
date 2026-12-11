@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Welcome to FindMy Live",
-        "description": "Choose your location source. Connect only your own or explicitly authorized devices.",
+        "description": "Choose demo or all Apple devices. After sign-in, choose the available devices you want. AirTags cannot be discovered automatically.",
         "data": {
           "mode": "Device type"
         }
@@ -13,8 +13,7 @@
         "description": "Your Apple password and verification code are not saved to the configuration entry. Account address and sensitive session data stay local. Sign in again when the session expires.",
         "data": {
           "email": "Apple Account",
-          "password": "Password",
-          "family": "Include family devices"
+          "password": "Password"
         }
       },
       "method": {
@@ -35,8 +34,9 @@
         "title": "Select devices",
         "data": {
           "devices": "Devices",
-          "interval": "Polling interval in seconds (60–1800)"
-        }
+          "rename": "Set custom device names (optional)"
+        },
+        "description": "Choose the devices you want to use. Available devices are preselected on initial setup."
       },
       "accessory": {
         "title": "Import your own AirTag",
@@ -50,7 +50,7 @@
       },
       "device_name": {
         "title": "Name your devices",
-        "description": "Device {number} of {total}: {device}. Keep the suggested name or enter your own.",
+        "description": "Change display names if desired or keep the suggested names.",
         "data": {
           "name": "Display name"
         }
@@ -70,7 +70,8 @@
       "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
       "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
       "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs.",
-      "invalid_name": "Enter a name between 1 and 100 characters."
+      "invalid_name": "Enter a name between 1 and 100 characters.",
+      "invalid_sources": "Choose at least one available device."
     },
     "abort": {
       "already_configured": "Already configured",

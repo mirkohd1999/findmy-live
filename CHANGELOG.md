@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b7 – Simpler setup
+- Start with Demo or all Apple devices; select discovered devices after login.
+- Automatic default polling interval, optional device names on one page, no separate family setting during setup.
+- Retain previous device selection on reauthentication if available.
+- Existing AirTag entries remain supported; new manual AirTag imports are hidden from the simplified wizard. Automatic AirTag discovery remains unavailable.
+
+
 ## 0.2.0b6 – Map loading and device names
 - Add individual device names during setup and accessory import.
 - Register a new versioned map module and component to avoid stale offline-grid panels.

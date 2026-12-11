@@ -37,8 +37,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title='FindMy Live Demo', data=safe_entry_data(self.data))
             return await self.async_step_login()
         return self.async_show_form(step_id='user', data_schema=vol.Schema({vol.Required('mode'): choice([
-            {'value':'cloud','label':'Apple – iPhone, iPad, Mac, Watch'},
-            {'value':'airtag','label':'AirTag / Find My accessory'},
+            {'value':'cloud','label':'Apple – alle Geräte / all devices'},
             {'value':'demo','label':'Demo (ohne Apple-Anmeldung / no Apple login)'}])}))
 
     async def async_step_login(self, user_input=None):
@@ -47,6 +46,8 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if getattr(self, 'reauth', False) and user_input['email'].strip().lower() != self.data['email']:
                 return self.async_abort(reason='wrong_account')
             self.data.update(user_input)
+            if self.data['mode']=='cloud':
+                self.data.setdefault('family',True)
             email = self.data['email'].strip().lower()
             self.data['email'] = email
             if not getattr(self, 'reauth', False):
@@ -72,8 +73,6 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self._code_form(errors)
         fields = {vol.Required('email', default=self.data.get('email','')): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
                   vol.Required('password'): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}
-        if self.data['mode'] == 'cloud':
-            fields[vol.Optional('family', default=self.data.get('family',False))] = bool
         return self.async_show_form(step_id='login', data_schema=vol.Schema(fields), errors=errors)
 
     async def async_step_method(self, user_input=None):
@@ -140,38 +139,42 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not self.devices:
             await self.client.close()
             return self.async_abort(reason='no_devices')
+        if getattr(self,'reauth',False) and self.data.get('selected') and set(self.data['selected'])<=set(self.devices):
+            return await self._finish_devices()
         return await self.async_step_devices()
 
     async def async_step_devices(self, user_input=None):
+        errors={}
         if user_input:
-            self.data['selected'] = user_input['devices']
-            self.data['interval'] = user_input['interval']
-            self.name_index=0
-            return await self.async_step_device_name()
-        options = [{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in self.devices.items()]
-        default = [k for k in self.data.get('selected',self.devices) if k in self.devices]
-        return self.async_show_form(step_id='devices', data_schema=vol.Schema({
-            vol.Required('devices', default=default): vol.All(choice(options, True), vol.Length(min=1)),
-            vol.Required('interval', default=self.data.get('interval',120)):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}))
+            selected=list(user_input['devices'])
+            if selected and set(selected)<=set(self.devices):
+                self.data['selected']=selected
+                self.data.setdefault('interval',120)
+                return await self.async_step_device_name() if user_input.get('rename') else await self._finish_devices()
+            errors['base']='invalid_sources'
+        options=[{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in self.devices.items()]
+        default=[key for key in self.data.get('selected',self.devices) if key in self.devices]
+        return self.async_show_form(step_id='devices',data_schema=vol.Schema({
+            vol.Required('devices',default=default):vol.All(choice(options,True),vol.Length(min=1)),
+            vol.Optional('rename',default=False):bool}),errors=errors)
 
     async def async_step_device_name(self,user_input=None):
         keys=self.data['selected']
         names=self.data.setdefault('device_names',{})
+        labels={key:f"{index+1}. {str(self.devices[key].name)[:80]}" for index,key in enumerate(keys)}
         errors={}
         if user_input is not None:
-            value=user_input['name'].strip()
-            if not value or len(value)>100:
-                errors['base']='invalid_name'
-            else:
-                names[keys[self.name_index]]=value
-                self.name_index+=1
-        if self.name_index<len(keys):
-            key=keys[self.name_index]
-            original=self.devices[key].name
-            return self.async_show_form(step_id='device_name',description_placeholders={
-                'device':original,'number':str(self.name_index+1),'total':str(len(keys))},
-                data_schema=vol.Schema({vol.Required('name',default=names.get(key,original)[:100]):str}),errors=errors)
-        self.data['device_names']={key:names[key] for key in keys}
+            proposed={key:user_input[labels[key]].strip() for key in keys}
+            if all(0<len(value)<=100 for value in proposed.values()):
+                names.update(proposed)
+                return await self._finish_devices()
+            errors['base']='invalid_name'
+        return self.async_show_form(step_id='device_name',data_schema=vol.Schema({
+            vol.Required(labels[key],default=(user_input or {}).get(labels[key],names.get(key,self.devices[key].name)[:100])):str for key in keys}),errors=errors)
+
+    async def _finish_devices(self):
+        names=self.data.get('device_names',{})
+        self.data['device_names']={key:names[key] for key in self.data['selected'] if names.get(key)}
         await self.client.close()
         self.data=safe_entry_data(self.data)
         if getattr(self,'reauth',False):
