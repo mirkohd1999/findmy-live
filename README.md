@@ -4,7 +4,7 @@
 
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-> **0.2.0b3 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+> **0.2.0b4 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
 
 [Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
 
@@ -12,7 +12,7 @@
 
 - Grafischer Einrichtungsassistent auf Deutsch und Englisch, ohne YAML.
 - Direkte Apple-Anmeldung über pyicloud, mit interaktivem sechsstelligen 2FA-Code; Auswahl der verfügbaren Geräte, optional Familienfreigabe.
-- Eigenes Kartenpanel in der Seitenleiste: Geräteauswahl, Zoom, Verschieben, Genauigkeitsradius, letzter Meldezeitpunkt, manuelle Aktualisierung. Straßenkarte optional über OpenStreetMap (standardmäßig ausgeschaltet). Kein externes JavaScript.
+- Eigenes Kartenpanel in der Seitenleiste: Geräteauswahl, Zoom, Verschieben, Genauigkeitsradius, letzter Meldezeitpunkt, manuelle Aktualisierung. Kartenauswahl in den Panel-Einstellungen: Offline-Gitter, OpenStreetMap sowie Google Straße, Satellit und Hybrid. Google verwendet die offizielle Maps JavaScript API in einem isolierten Kartenrahmen.
 - device_tracker, Akku-Sensor und Klingel-Button für iCloud-Geräte; Klingeln mit Bestätigung im Kartenpanel. Apple entscheidet über die tatsächliche Ausführung; AirTag-Klingeln wird nicht unterstützt.
 - Direkte Abfrage von Find-My-Netzwerk-Berichten über findmy für autorisiert importiertes Zubehör. Separater Einrichtungsablauf mit 2FA und Import der vorhandenen Zubehör-JSON. Kein automatischer Import aller AirTags; kein Umgehen von Geräteschutz oder Anti-Stalking-Funktionen.
 - Demo-Modus mit fiktiven Standorten in Berlin, ohne Apple-Zugangsdaten; keine Klingelaktionen.
@@ -22,7 +22,7 @@
 
 1. Backup erstellen. Ein separates Testsystem wird empfohlen.
 2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
-3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b3 auswählen, sobald das Vorabrelease verfügbar ist.
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b4 auswählen, sobald das Vorabrelease verfügbar ist.
 4. Integration installieren, Home Assistant neu starten.
 5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
 6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Straßenkarte optional einschalten.
@@ -37,9 +37,9 @@ Apple bietet keine öffentliche Schnittstelle zum automatischen Auflisten aller 
 ## Datenschutz und Grenzen
 
 - Nur eigene Geräte und ausdrücklich autorisierte Geräte verbinden. Keine heimliche Ortung.
-- Cloud-Anmeldedaten werden im lokalen HA-Konfigurationseintrag gespeichert; sie sind nicht zusätzlich verschlüsselt. Sitzungen und Zubehördaten liegen ebenfalls lokal. HA-Backups und Administratorzugänge entsprechend schützen. Bei Entfernen eines Eintrags wird sein Cloud-Sitzungsordner gelöscht. Entfernen eines Eintrags löscht nicht zwangsläufig vorhandene HA-Historie oder Apple-seitige Sitzungen.
+- Seit Beta 4 wird das Apple-Passwort nicht mehr im HA-Konfigurationseintrag gespeichert. Die Migration von Version 2 entfernt gespeicherte Passwortfelder, auch aus exportierten FindMy-Sitzungen. Die Apple-Account-Adresse, Sitzungstoken, Cookies und Zubehörschlüssel bleiben lokal gespeichert und sind vertraulich; keine zusätzliche Verschlüsselung. Abgelaufene Sitzungen können eine erneute Anmeldung erfordern. Alte HA-Backups können weiterhin Passwörter enthalten; diese separat schützen oder nach eigener Prüfung löschen. HA-Backups und Administratorzugänge entsprechend schützen. Bei Entfernen eines Eintrags wird sein Cloud-Sitzungsordner gelöscht. Entfernen eines Eintrags löscht nicht zwangsläufig vorhandene HA-Historie oder Apple-seitige Sitzungen.
 - Das Panel ist Administratoren vorbehalten; die Entitäten unterliegen den normalen HA-Zugriffsrechten. Recorder kann Standortdaten speichern; HA-Historie bei Bedarf begrenzen. Nicht öffentlich freigeben.
-- Optional lädt der Browser Kartenkacheln direkt von OpenStreetMap. Der Anbieter erhält die aufgerufene Region und übliche HTTP-Verbindungsdaten. Ohne Straßenkarte zeigt das Panel ein Koordinatengitter. Für dauerhafte öffentliche bzw. umfangreiche Nutzung ist ein geeigneter eigener Kartenanbieter nötig.
+- Die Kartenanbieter sind optional. OpenStreetMap erhält Kachelanfragen zur angezeigten Region. Bei Google werden die dargestellten Standorte im isolierten Kartenrahmen verarbeitet; Google erhält Kartenanfragen und übliche Verbindungsdaten. Ohne externen Anbieter bleibt das Offline-Gitter. Für umfangreiche OSM-Nutzung ist ein geeigneter eigener Kartenanbieter nötig.
 - Die Bibliothek findmy nutzt einen lokalen Anisette-Provider, der benötigte Bibliotheken herunterladen kann. Hardware-/Passkey-Anmeldung ist in dieser Beta nicht unterstützt. Apple-Schutz nicht abschalten.
 - Keine Apple-Personenliste, keine AirTag-Tonauslösung, keine verlorenen Modi und kein Fernlöschen. Die inoffiziellen Schnittstellen können sich ändern.
 - Für mehr Geräte oder geänderte Auswahl den Apple-Eintrag neu konfigurieren (derzeit ggf. entfernen und neu hinzufügen). Unter Konfigurieren kann das Intervall geändert werden. Reauthentifizierung für abgelaufene Sitzungen ist vorgesehen.
@@ -63,3 +63,9 @@ Eigenständige Implementierung ohne Abhängigkeit von anderen Community-Integrat
 - [Home Assistant custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/)
 
 Lizenz: MIT. Apple, AirTag und Find My sind Marken ihrer jeweiligen Inhaber.
+
+## Karteneinstellungen (Beta 4)
+
+FindMy Live → Karteneinstellungen. Kartenanbieter auswählen und speichern. Die Einstellung gilt pro Browser und HA-Installation. OpenStreetMap benötigt keinen Schlüssel. Für Google Straße, Satellit und Hybrid die [Maps JavaScript API](https://developers.google.com/maps/documentation/javascript/get-api-key) in einem eigenen Google-Cloud-Projekt aktivieren, Abrechnung einrichten und einen auf diese API und die eigene HA-Webadresse beschränkten Browser-API-Schlüssel anlegen. Den Schlüssel im Panel eingeben. Google kann Gebühren erheben. Der Schlüssel ist im Browser gespeichert und für dessen Nutzer sichtbar; keinen Server-Schlüssel verwenden. Bei Google-Fehlern zunächst auf OpenStreetMap umschalten und die Schlüsselbeschränkungen, die Abrechnung und die Browser-Konsole prüfen. Der isolierte Kartenrahmen ist noch nicht mit echten Google-Schlüsseln und HA-Browsern getestet.
+
+Die Beta-4-Migration entfernt Passwörter aus den aktiven Konfigurationseinträgen, nicht aus früheren Backups oder anderen Kopien. Sitzungstoken bleiben geheim. Eine vollständig speicherfreie Anmeldung über Neustarts ist in dieser Version nicht vorgesehen. Bei AirTag-Sitzungsablauf kann eine neue Anmeldung nötig sein.

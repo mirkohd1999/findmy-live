@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b4 – Password storage and map settings
+- Remove Apple passwords from new and migrated configuration entries, including nested account exports.
+- Resume iCloud from its local session without a saved password; reauthentication when required.
+- Add selectable map provider, Google road/satellite/hybrid and visible map-load errors.
+- Google Maps requires a restricted browser API key; real HA and Google testing outstanding.
+
+
 ## 0.2.0b3 – Login diagnostics
 - Do not treat every failed Apple login as a wrong password.
 - Log only exception class and numeric HTTP/Apple error codes, including wrapped errors.

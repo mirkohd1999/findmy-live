@@ -7,12 +7,13 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from .const import DOMAIN, PLATFORMS, VERSION
 from .providers import provider, AuthRequired
 from .coordinator import LiveCoordinator
+from .privacy import safe_entry_data
 
 async def async_setup(hass, config):
     return True
 
 async def async_setup_entry(hass, entry):
-    client = provider(hass, entry.data)
+    client = provider(hass, safe_entry_data(entry.data))
     try:
         if await client.open():
             raise AuthRequired()
@@ -70,4 +71,6 @@ async def async_migrate_entry(hass, entry):
     # Prototype 0.1 used existing trackers. Keep it intact rather than silently losing its settings.
     if entry.version == 1:
         return False
-    return entry.version == 2
+    if entry.version == 2:
+        hass.config_entries.async_update_entry(entry, data=safe_entry_data(entry.data), version=3)
+    return entry.version in (2, 3)

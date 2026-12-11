@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from functools import partial
 from .model import Position, cloud_position, coordinates, number, timestamp
+from .privacy import without_passwords
 
 
 class AuthRequired(Exception):
@@ -28,11 +29,17 @@ class Cloud:
         from pyicloud import PyiCloudService
         path = Path(self.hass.config.path('.storage', 'findmy_live', self.data['storage_id']))
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.api = PyiCloudService(self.data['email'], self.data['password'],
+        self.api = PyiCloudService(self.data['email'], self.data.get('password'),
                                    cookie_directory=str(path), refresh_interval=None,
                                    client_id=self.data['storage_id'], authenticate=False,
                                    with_family=self.data.get('family', False))
-        self.api.authenticate()
+        from pyicloud.exceptions import PyiCloudFailedLoginException, PyiCloudAuthRequiredException
+        try:
+            self.api.authenticate()
+        except (PyiCloudFailedLoginException, PyiCloudAuthRequiredException) as exc:
+            if not self.data.get('password'):
+                raise AuthRequired() from exc
+            raise
         return self.api.requires_2fa
 
     async def open(self):
@@ -113,7 +120,7 @@ class Accessories:
         from findmy import AsyncAppleAccount, LocalAnisetteProvider, LoginState
         await self.hass.async_add_executor_job(partial(Path(self.libraries).parent.mkdir, mode=0o700, parents=True, exist_ok=True))
         if 'session' in self.data:
-            self.account = AsyncAppleAccount.from_json(self.data['session'], anisette_libs_path=self.libraries)
+            self.account = AsyncAppleAccount.from_json(without_passwords(self.data['session']), anisette_libs_path=self.libraries)
             return self.account.login_state != LoginState.LOGGED_IN
         self.account = AsyncAppleAccount(LocalAnisetteProvider(libs_path=self.libraries))
         state = await self.account.login(self.data['email'], self.data['password'])

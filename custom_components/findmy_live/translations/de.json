@@ -10,7 +10,7 @@
       },
       "login": {
         "title": "Apple-Account verbinden",
-        "description": "Die Anmeldung erfolgt direkt über Apple. Zugangsdaten und Sitzung werden lokal in Home Assistant gespeichert.",
+        "description": "Das Apple-Passwort und der Bestätigungscode werden nicht im Konfigurationseintrag gespeichert. Die Account-Adresse und vertrauliche Sitzungsdaten bleiben lokal erhalten. Nach Ablauf der Sitzung erneut anmelden.",
         "data": {
           "email": "Apple Account",
           "password": "Passwort",

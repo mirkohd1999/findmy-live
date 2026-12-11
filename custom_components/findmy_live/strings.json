@@ -10,7 +10,7 @@
       },
       "login": {
         "title": "Connect Apple account",
-        "description": "Sign-in is sent directly to Apple. Credentials and session data are stored locally in Home Assistant.",
+        "description": "Your Apple password and verification code are not saved to the configuration entry. Account address and sensitive session data stay local. Sign in again when the session expires.",
         "data": {
           "email": "Apple Account",
           "password": "Password",
