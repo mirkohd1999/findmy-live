@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b5 – OpenStreetMap only
+- OpenStreetMap loads automatically without a key or provider selection.
+- Remove Google Maps integration and clear old browser-stored map preferences and keys.
+- Reuse visible map tiles across updates and provide a map reload control and load-error notices.
+- Preserve Beta 4 Apple password storage protections; live Home Assistant testing pending.
+
+
 ## 0.2.0b4 – Password storage and map settings
 - Remove Apple passwords from new and migrated configuration entries, including nested account exports.
 - Resume iCloud from its local session without a saved password; reauthentication when required.
