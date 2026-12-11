@@ -1,5 +1,7 @@
 # FindMy Live
 
+> **Experimentelle Beta – in Vorbereitung. Noch nicht zur Installation freigegeben.**
+
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
 > **0.2.0b1 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
