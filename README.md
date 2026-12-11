@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev9 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev10 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -30,7 +30,7 @@ Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizen
 
 Beim Start stehen nur Demo und Apple zur Auswahl. Nach Anmeldung und gegebenenfalls 2FA werden die verfügbaren Apple-Geräte angezeigt. Alle sind bei Neueinrichtung vorausgewählt; Namen lassen sich optional gemeinsam auf einer Seite bearbeiten. Intervall (30 Sekunden) und Anzeige werden automatisch eingerichtet. Freigegebene Familiengeräte können bei Neueinrichtung in der Auswahl erscheinen. Der Name erscheint auf der Karte und bei neu angelegten Geräten in Home Assistant. AirTag-Berichtimporte besitzen bereits ein Namensfeld.
 
-Die neue Oberfläche zeigt im Kopf **r7**. Falls du noch ein Koordinatengitter siehst, aktualisiere das Paket, starte Home Assistant neu und lade die Seite erneut. OpenStreetMap muss im Browser erreichbar sein. Wenn Kacheln nicht geladen werden, zeigt die Karte nach spätestens 15 Sekunden einen Hinweis. Mit **Karte neu laden** kannst du es erneut versuchen. Kein anderer Kartenanbieter und keine zusätzliche Bibliothek.
+Die neue Oberfläche zeigt im Kopf **r8**. Falls du noch ein Koordinatengitter siehst, aktualisiere das Paket, starte Home Assistant neu und lade die Seite erneut. OpenStreetMap muss im Browser erreichbar sein. Wenn Kacheln nicht geladen werden, zeigt die Karte nach spätestens 15 Sekunden einen Hinweis. Mit **Karte neu laden** kannst du es erneut versuchen. Kein anderer Kartenanbieter und keine zusätzliche Bibliothek.
 
 Die technischen Abfrageintervalle können nach der Einrichtung unter Konfigurieren geändert werden. Nach einem Neustart genügt die erneute Anmeldung, sofern alle zuvor gewählten Geräte verfügbar sind. Automatische AirTag-Erkennung ist noch nicht implementiert.
 
@@ -47,3 +47,7 @@ Schlichte, an Home Assistant angepasste Oberfläche mit dessen Hell-/Dunkel-Them
 ## AirTags im Apple-Eintrag (dev9)
 
 Unter Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → AirTag-Bericht importieren (manuell) lassen sich autorisierte verschlüsselte Berichte hinzufügen und aktualisieren. Die zwei Startoptionen Demo/Apple bleiben unverändert. Nur Name und zufällige ID werden in den Optionen gespeichert; private Schlüssel und Berichte nicht. Nach einem vollständigen Neustart sind die Berichte erneut zu importieren; die Namen bleiben erhalten. Dies ist kein direkter Abruf aus Apples Find-My-Netzwerk. Ein gewöhnlicher Apple-Login genügt nicht zur AirTag-Ortung. Home Assistants Recorder kann Standortentitäten protokollieren.
+
+## Dashboard r8
+
+Kompaktes, flaches Dashboard nach der Designvorlage: durchgehende Geräteleiste, große randlose Kartenfläche im Kartenpanel, schwebende Zoomsteuerung, Geräteinformationen unten, Hilfe und Link zu den Home-Assistant-Integrationseinstellungen. Das Theme folgt Home Assistant. Standortkoordinaten statt unbestätigter Adressen; kein zusätzlicher Geocoding-Dienst. Nach Update HA neu starten und Browser neu laden. Die Kopfzeile zeigt r8. Apple- und AirTag-Funktionen bleiben unverändert.

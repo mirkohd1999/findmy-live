@@ -45,8 +45,8 @@ async def async_setup_entry(hass,entry):
         await hass.http.async_register_static_paths([StaticPathConfig('/findmy_live_assets',str(Path(__file__).parent/'frontend'),False)])
         data['static']=True
     if not data['entries']:
-        await panel_custom.async_register_panel(hass,webcomponent_name='findmy-live-panel-r7',frontend_url_path='findmy-live',
-            sidebar_title='FindMy Live',sidebar_icon='mdi:map-marker-radius',module_url=f'/findmy_live_assets/panel-r7.js?v={VERSION}',require_admin=True)
+        await panel_custom.async_register_panel(hass,webcomponent_name='findmy-live-panel-r8',frontend_url_path='findmy-live',
+            sidebar_title='FindMy Live',sidebar_icon='mdi:map-marker-radius',module_url=f'/findmy_live_assets/panel-r8.js?v={VERSION}',require_admin=True)
     data['entries'].add(entry.entry_id)
     try:
         await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)

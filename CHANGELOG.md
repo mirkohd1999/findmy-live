@@ -1,5 +1,11 @@
 # Native development
 
+## 0.3.0.dev10
+- Match the flat dashboard design: continuous device sidebar, full-width map, compact controls and detail footer.
+- Add working help dialog and link to integration settings; show actual coordinates rather than guessed addresses.
+- Versioned r8 module; no provider or authentication changes.
+
+
 ## 0.3.0.dev9
 - Restore manual authorized AirTag report import in the Apple account options menu.
 - Keep Demo/Apple as the two initial choices. Add or update imported AirTags on the existing map.
