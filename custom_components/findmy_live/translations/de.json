@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Willkommen bei FindMy Live",
+        "description": "Wähle deine Standortquelle. Nur eigene oder ausdrücklich autorisierte Geräte verbinden.",
+        "data": {
+          "mode": "Gerätetyp"
+        }
+      },
+      "login": {
+        "title": "Apple-Account verbinden",
+        "description": "Die Anmeldung erfolgt direkt über Apple. Zugangsdaten und Sitzung werden lokal in Home Assistant gespeichert.",
+        "data": {
+          "email": "Apple Account",
+          "password": "Passwort",
+          "family": "Freigegebene Familiengeräte anzeigen"
+        }
+      },
+      "method": {
+        "title": "Bestätigungsmethode",
+        "data": {
+          "method": "Vertrauenswürdiges Gerät oder SMS"
+        }
+      },
+      "code": {
+        "title": "Zwei-Faktor-Bestätigung",
+        "description": "Gib den sechsstelligen Code von Apple ein.",
+        "data": {
+          "code": "Bestätigungscode"
+        }
+      },
+      "devices": {
+        "title": "Geräte auswählen",
+        "data": {
+          "devices": "Geräte",
+          "interval": "Abfrageintervall in Sekunden (60–1800)"
+        }
+      },
+      "accessory": {
+        "title": "Eigenen AirTag importieren",
+        "description": "Füge den Inhalt einer bereits autorisiert exportierten FindMy.py-Zubehördatei ein. Diese Daten sind geheim. Apple unterstützt keinen automatischen AirTag-Import.",
+        "data": {
+          "accessory": "Zubehördatei (JSON-Inhalt)",
+          "authorized": "Ich bin zur Ortung berechtigt",
+          "another": "Weiteres Zubehör hinzufügen"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Account und Netzwerk.",
+      "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
+      "invalid_code": "Code ungültig oder Apple nicht erreichbar.",
+      "invalid_accessory": "Zubehördatei ungültig oder Zustimmung fehlt."
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet",
+      "no_devices": "Keine Geräte gefunden",
+      "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
+      "reauth_successful": "Account erneut verbunden",
+      "wrong_account": "Bitte denselben Apple-Account verwenden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Aktualisierung einstellen",
+        "data": {
+          "interval": "Abfrageintervall in Sekunden (60–1800)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "ring": {
+        "name": "Klingeln lassen"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Akku"
+      }
+    }
+  }
+}

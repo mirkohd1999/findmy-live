@@ -1,5 +1,59 @@
 # FindMy Live
 
-> **Experimentelle Beta – in Vorbereitung. Noch nicht zur Installation freigegeben.**
+**Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-Eigenständige Home-Assistant-Integration für eigene und ausdrücklich autorisierte Apple-Geräte mit interaktiver Standortkarte. Ein Praxistest mit Home Assistant und Apple steht aus.
+> **0.2.0b1 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+
+[Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
+
+## Funktionen
+
+- Grafischer Einrichtungsassistent auf Deutsch und Englisch, ohne YAML.
+- Direkte Apple-Anmeldung über pyicloud, mit interaktivem sechsstelligen 2FA-Code; Auswahl der verfügbaren Geräte, optional Familienfreigabe.
+- Eigenes Kartenpanel in der Seitenleiste: Geräteauswahl, Zoom, Verschieben, Genauigkeitsradius, letzter Meldezeitpunkt, manuelle Aktualisierung. Straßenkarte optional über OpenStreetMap (standardmäßig ausgeschaltet). Kein externes JavaScript.
+- device_tracker, Akku-Sensor und Klingel-Button für iCloud-Geräte; Klingeln mit Bestätigung im Kartenpanel. Apple entscheidet über die tatsächliche Ausführung; AirTag-Klingeln wird nicht unterstützt.
+- Direkte Abfrage von Find-My-Netzwerk-Berichten über findmy für autorisiert importiertes Zubehör. Separater Einrichtungsablauf mit 2FA und Import der vorhandenen Zubehör-JSON. Kein automatischer Import aller AirTags; kein Umgehen von Geräteschutz oder Anti-Stalking-Funktionen.
+- Demo-Modus mit fiktiven Standorten in Berlin, ohne Apple-Zugangsdaten; keine Klingelaktionen.
+- Polling: 120 Sekunden für Apple-Geräte, 300 Sekunden für Zubehör (konfigurierbar 60–1800 Sekunden). Die Karte reagiert auf HA-Entitätsänderungen, Apple liefert jedoch keine garantierte Live-GPS-Übertragung. Standortzeit bleibt die vom Anbieter gemeldete Zeit, nicht der Abfragezeitpunkt.
+
+## Installation der Beta
+
+1. Backup erstellen. Ein separates Testsystem wird empfohlen.
+2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b1 auswählen, sobald das Vorabrelease verfügbar ist.
+4. Integration installieren, Home Assistant neu starten.
+5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
+6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Straßenkarte optional einschalten.
+7. Für echte Apple-Geräte einen weiteren Eintrag anlegen: eigenen Apple-Account anmelden, Bestätigungscode eingeben, Geräte auswählen und speichern. Apple-Geräte und AirTags können als getrennte Einträge eingerichtet werden.
+
+Ohne HACS/Marketplace: Ordner custom_components/findmy_live mit einem Dateimanager nach /config/custom_components/findmy_live kopieren. Neustart und Schritt 5–7. Zielversion Home Assistant ab 2026.10, noch nicht in HA verifiziert. Eine ältere 0.1.0-Installation zuerst entfernen, dann die neue Version installieren; keine automatische Migration. Eine Aufnahme in einen offiziellen Katalog ist noch nicht beantragt.
+
+## AirTags
+
+Apple bietet keine öffentliche Schnittstelle zum automatischen Auflisten aller AirTags im Apple-Account. FindMy Live kann vorhandene, autorisiert exportierte FindMy.py-Zubehördateien einlesen. Diese enthalten sensible Daten. Nicht an Dritte weitergeben und nicht auf GitHub hochladen. Im Assistenten AirTag wählen, Apple-Anmeldung bestätigen, den Inhalt einer eigenen kompatiblen JSON-Datei einfügen und Berechtigung bestätigen. Weitere Dateien können im selben Assistenten hinzugefügt werden. Die Standortabfrage benötigt keinen laufenden Mac, aber die Beschaffung einer kompatiblen Datei ist abhängig von macOS und kann auf aktuellen Geräten nicht möglich sein. Eine grafische Export-App ist nicht enthalten. Es gibt keine Unterstützung für beliebige fremde Tags oder geteilte AirTags ohne kompatiblen Export. Auch mit gültigen Daten können Berichte verspätet sein oder fehlen.
+
+## Datenschutz und Grenzen
+
+- Nur eigene Geräte und ausdrücklich autorisierte Geräte verbinden. Keine heimliche Ortung.
+- Cloud-Anmeldedaten werden im lokalen HA-Konfigurationseintrag gespeichert; sie sind nicht zusätzlich verschlüsselt. Sitzungen und Zubehördaten liegen ebenfalls lokal. HA-Backups und Administratorzugänge entsprechend schützen. Bei Entfernen eines Eintrags wird sein Cloud-Sitzungsordner gelöscht. Entfernen eines Eintrags löscht nicht zwangsläufig vorhandene HA-Historie oder Apple-seitige Sitzungen.
+- Das Panel ist Administratoren vorbehalten; die Entitäten unterliegen den normalen HA-Zugriffsrechten. Recorder kann Standortdaten speichern; HA-Historie bei Bedarf begrenzen. Nicht öffentlich freigeben.
+- Optional lädt der Browser Kartenkacheln direkt von OpenStreetMap. Der Anbieter erhält die aufgerufene Region und übliche HTTP-Verbindungsdaten. Ohne Straßenkarte zeigt das Panel ein Koordinatengitter. Für dauerhafte öffentliche bzw. umfangreiche Nutzung ist ein geeigneter eigener Kartenanbieter nötig.
+- Die Bibliothek findmy nutzt einen lokalen Anisette-Provider, der benötigte Bibliotheken herunterladen kann. Hardware-/Passkey-Anmeldung ist in dieser Beta nicht unterstützt. Apple-Schutz nicht abschalten.
+- Keine Apple-Personenliste, keine AirTag-Tonauslösung, keine verlorenen Modi und kein Fernlöschen. Die inoffiziellen Schnittstellen können sich ändern.
+- Für mehr Geräte oder geänderte Auswahl den Apple-Eintrag neu konfigurieren (derzeit ggf. entfernen und neu hinzufügen). Unter Konfigurieren kann das Intervall geändert werden. Reauthentifizierung für abgelaufene Sitzungen ist vorgesehen.
+
+## Beta testen und Fehler melden
+
+Die GitHub-Actions-Datei führt Syntaxprüfung und lokale Modelltests aus. Diese Tests bestätigen noch keine Kompatibilität mit Home Assistant oder Apple. Bei Fehlern bitte ein Issue mit HA-Version, FindMy-Live-Version, Gerätetyp, Beschreibung und anonymisierten Fehlermeldungen anlegen. Niemals Apple-Passwörter, 2FA-Codes, Sitzungsdaten, Zubehör-JSON oder echte Koordinaten veröffentlichen.
+
+Vor einer stabilen Veröffentlichung müssen auf einem separaten HA-Testsystem Demo, Apple-Login, 2FA, Aktualisierung, Klingeln, Neustart, Reauthentifizierung und AirTag-Import geprüft werden. Der Release-Workflow erstellt für diese erste Beta nach erfolgreichen lokalen Prüfungen ein GitHub-Prerelease, sofern GitHub Actions und Schreibberechtigungen verfügbar sind.
+
+## Entwicklung und unabhängige Bibliotheken
+
+Eigenständige Implementierung ohne Abhängigkeit von anderen Community-Integrationen. Python-Abhängigkeiten werden über PyPI installiert und haben eigene Lizenzen:
+
+- [pyicloud](https://github.com/timlaing/pyicloud), [API-Dokumentation](https://pyicloud.readthedocs.io/en/latest/)
+- [FindMy.py](https://github.com/malmeloo/FindMy.py), [Dokumentation](https://docs.mikealmel.ooo/FindMy.py/)
+- [Home Assistant custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/)
+
+Lizenz: MIT. Apple, AirTag und Find My sind Marken ihrer jeweiligen Inhaber.

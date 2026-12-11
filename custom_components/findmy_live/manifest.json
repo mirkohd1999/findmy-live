@@ -1,0 +1,22 @@
+{
+  "domain": "findmy_live",
+  "name": "FindMy Live",
+  "version": "0.2.0b1",
+  "config_flow": true,
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom"
+  ],
+  "requirements": [
+    "pyicloud==2026.11.2",
+    "findmy==0.10.2"
+  ],
+  "codeowners": [
+    "@mirkohd1999"
+  ],
+  "documentation": "https://github.com/mirkohd1999/findmy-live",
+  "issue_tracker": "https://github.com/mirkohd1999/findmy-live/issues"
+}

@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Welcome to FindMy Live",
+        "description": "Choose your location source. Connect only your own or explicitly authorized devices.",
+        "data": {
+          "mode": "Device type"
+        }
+      },
+      "login": {
+        "title": "Connect Apple account",
+        "description": "Sign-in is sent directly to Apple. Credentials and session data are stored locally in Home Assistant.",
+        "data": {
+          "email": "Apple Account",
+          "password": "Password",
+          "family": "Include family devices"
+        }
+      },
+      "method": {
+        "title": "Verification method",
+        "data": {
+          "method": "Trusted device or SMS"
+        }
+      },
+      "code": {
+        "title": "Two-factor verification",
+        "description": "Enter the six-digit code from Apple.",
+        "data": {
+          "code": "Verification code"
+        }
+      },
+      "devices": {
+        "title": "Select devices",
+        "data": {
+          "devices": "Devices",
+          "interval": "Polling interval in seconds (60–1800)"
+        }
+      },
+      "accessory": {
+        "title": "Import your own AirTag",
+        "description": "Paste an already authorized FindMy.py accessory export. This information is secret. Apple does not support automatic AirTag import.",
+        "data": {
+          "accessory": "Accessory JSON contents",
+          "authorized": "I am authorized to locate this accessory",
+          "another": "Add another accessory"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connection failed. Check your account and network.",
+      "unsupported_auth": "This authentication method is not supported yet.",
+      "invalid_code": "Invalid code or Apple unavailable.",
+      "invalid_accessory": "Invalid accessory export or authorization missing."
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "no_devices": "No devices found",
+      "unsupported_auth": "This authentication method is not supported yet.",
+      "reauth_successful": "Account reconnected",
+      "wrong_account": "Please use the same Apple account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Update settings",
+        "data": {
+          "interval": "Polling interval in seconds (60–1800)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "ring": {
+        "name": "Play sound"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      }
+    }
+  }
+}

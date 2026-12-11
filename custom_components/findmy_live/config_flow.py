@@ -1,0 +1,164 @@
+"""GUI-only setup; no YAML. Separate accounts for devices and accessories."""
+import json
+from uuid import uuid4
+import voluptuous as vol
+from homeassistant import config_entries
+from homeassistant.helpers import selector
+from .const import DOMAIN
+from .providers import provider, AuthRequired
+
+
+def choice(options, multiple=False):
+    return selector.SelectSelector(selector.SelectSelectorConfig(options=options, multiple=multiple, mode=selector.SelectSelectorMode.LIST))
+
+
+class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    VERSION = 2
+    client = None
+
+    async def async_step_user(self, user_input=None):
+        if user_input:
+            self.data = {'mode': user_input['mode'], 'storage_id': uuid4().hex}
+            if self.data['mode'] == 'demo':
+                await self.async_set_unique_id('demo')
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(title='FindMy Live Demo', data=self.data)
+            return await self.async_step_login()
+        return self.async_show_form(step_id='user', data_schema=vol.Schema({vol.Required('mode'): choice([
+            {'value':'cloud','label':'Apple – iPhone, iPad, Mac, Watch'},
+            {'value':'airtag','label':'AirTag / Find My accessory'},
+            {'value':'demo','label':'Demo (ohne Apple-Anmeldung / no Apple login)'}])}))
+
+    async def async_step_login(self, user_input=None):
+        errors = {}
+        if user_input:
+            if getattr(self, 'reauth', False) and user_input['email'].strip().lower() != self.data['email']:
+                return self.async_abort(reason='wrong_account')
+            self.data.update(user_input)
+            email = self.data['email'].strip().lower()
+            self.data['email'] = email
+            if not getattr(self, 'reauth', False):
+                await self.async_set_unique_id(f"{self.data['mode']}:{email}")
+                self._abort_if_unique_id_configured()
+            try:
+                if self.client:
+                    await self.client.close()
+                self.client = provider(self.hass, self.data)
+                needs_code = await self.client.open()
+                if needs_code:
+                    if self.data['mode'] == 'airtag':
+                        self.methods = await self.client.methods()
+                        return await self.async_step_method()
+                    await self.client.challenge()
+                    return await self.async_step_code()
+                return await self._authenticated()
+            except AuthRequired:
+                errors['base'] = 'unsupported_auth'
+            except Exception:
+                errors['base'] = 'cannot_connect'
+        fields = {vol.Required('email', default=self.data.get('email','')): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
+                  vol.Required('password'): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}
+        if self.data['mode'] == 'cloud':
+            fields[vol.Optional('family', default=self.data.get('family',False))] = bool
+        return self.async_show_form(step_id='login', data_schema=vol.Schema(fields), errors=errors)
+
+    async def async_step_method(self, user_input=None):
+        errors = {}
+        if user_input:
+            try:
+                self.method = self.methods[int(user_input['method'])]
+                await self.method.request()
+                return await self.async_step_code()
+            except Exception:
+                errors['base'] = 'cannot_connect'
+        options = [{'value':str(i),'label':str(getattr(m,'phone_number',None) or 'Trusted Apple device')} for i,m in enumerate(self.methods)]
+        if not options:
+            return self.async_abort(reason='unsupported_auth')
+        return self.async_show_form(step_id='method', data_schema=vol.Schema({vol.Required('method'):choice(options)}), errors=errors)
+
+    async def async_step_code(self, user_input=None):
+        errors = {}
+        if user_input:
+            code = user_input['code'].strip()
+            try:
+                if len(code) != 6 or not code.isdigit():
+                    raise ValueError()
+                if self.data['mode'] == 'cloud':
+                    ok = await self.client.verify(code)
+                else:
+                    from findmy import LoginState
+                    await self.method.submit(code)
+                    ok = self.client.account.login_state == LoginState.LOGGED_IN
+                if ok:
+                    return await self._authenticated()
+                errors['base'] = 'invalid_code'
+            except Exception:
+                errors['base'] = 'invalid_code'
+        return self.async_show_form(step_id='code', data_schema=vol.Schema({vol.Required('code'):str}), errors=errors)
+
+    async def _authenticated(self):
+        if self.data['mode'] == 'airtag':
+            self.data['session'] = self.client.account.to_json()
+            self.data.pop('password', None)
+            if getattr(self,'reauth',False):
+                await self.client.close()
+                return self.async_update_reload_and_abort(self._get_reauth_entry(), data=self.data)
+            return await self.async_step_accessory()
+        self.devices = await self.client.read()
+        if not self.devices:
+            await self.client.close()
+            return self.async_abort(reason='no_devices')
+        return await self.async_step_devices()
+
+    async def async_step_devices(self, user_input=None):
+        if user_input:
+            self.data['selected'] = user_input['devices']
+            self.data['interval'] = user_input['interval']
+            await self.client.close()
+            if getattr(self,'reauth',False):
+                return self.async_update_reload_and_abort(self._get_reauth_entry(), data=self.data)
+            return self.async_create_entry(title='FindMy Live – Apple', data=self.data)
+        options = [{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in self.devices.items()]
+        default = [k for k in self.data.get('selected',self.devices) if k in self.devices]
+        return self.async_show_form(step_id='devices', data_schema=vol.Schema({
+            vol.Required('devices', default=default): vol.All(choice(options, True), vol.Length(min=1)),
+            vol.Required('interval', default=self.data.get('interval',120)):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}))
+
+    async def async_step_accessory(self, user_input=None):
+        errors = {}
+        if user_input:
+            try:
+                if not user_input['authorized']:
+                    raise ValueError()
+                obj = json.loads(user_input['accessory'])
+                self.client.import_tag(obj)
+                self.data.setdefault('accessories', []).append(obj)
+                if user_input.get('another'):
+                    return await self.async_step_accessory()
+                self.data['interval'] = 300
+                await self.client.close()
+                return self.async_create_entry(title='FindMy Live – AirTags', data=self.data)
+            except Exception:
+                errors['base'] = 'invalid_accessory'
+        return self.async_show_form(step_id='accessory', data_schema=vol.Schema({
+            vol.Required('accessory'):selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+            vol.Required('authorized', default=False):bool,
+            vol.Optional('another', default=False):bool}), errors=errors)
+
+    async def async_step_reauth(self, entry_data):
+        self.reauth = True
+        self.data = dict(entry_data)
+        self.data.pop('session', None)
+        return await self.async_step_login()
+
+    @staticmethod
+    def async_get_options_flow(config_entry):
+        return FindMyOptions()
+
+
+class FindMyOptions(config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        if user_input:
+            return self.async_create_entry(title='', data=user_input)
+        return self.async_show_form(step_id='init', data_schema=vol.Schema({
+            vol.Required('interval', default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',120))):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}))
