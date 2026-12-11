@@ -8,6 +8,7 @@ from .const import DOMAIN, PLATFORMS, VERSION
 from .providers import provider, runtime_clients, remove_client, AuthRequired
 from .coordinator import LiveCoordinator
 from .airtag_runtime import remove_reports
+from .dashboard_resources import async_register_cards
 
 async def async_setup(hass, config):
     # Load dashboard resources even if an Apple session needs reauthentication.
@@ -15,7 +16,7 @@ async def async_setup(hass, config):
     if not data['static']:
         await hass.http.async_register_static_paths([StaticPathConfig('/findmy_live_assets',str(Path(__file__).parent/'frontend'),False)])
         data['static']=True
-    frontend.add_extra_js_url(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
+    await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     async def stop(_event):
         hass.data.pop('findmy_live_imported_reports',None)
         for storage_id in list(runtime_clients(hass)):
