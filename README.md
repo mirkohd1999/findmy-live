@@ -4,7 +4,7 @@
 
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-> **0.2.0b1 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+> **0.2.0b2 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
 
 [Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
 
@@ -22,7 +22,7 @@
 
 1. Backup erstellen. Ein separates Testsystem wird empfohlen.
 2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
-3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b1 auswählen, sobald das Vorabrelease verfügbar ist.
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b2 auswählen, sobald das Vorabrelease verfügbar ist.
 4. Integration installieren, Home Assistant neu starten.
 5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
 6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Straßenkarte optional einschalten.
@@ -43,6 +43,10 @@ Apple bietet keine öffentliche Schnittstelle zum automatischen Auflisten aller 
 - Die Bibliothek findmy nutzt einen lokalen Anisette-Provider, der benötigte Bibliotheken herunterladen kann. Hardware-/Passkey-Anmeldung ist in dieser Beta nicht unterstützt. Apple-Schutz nicht abschalten.
 - Keine Apple-Personenliste, keine AirTag-Tonauslösung, keine verlorenen Modi und kein Fernlöschen. Die inoffiziellen Schnittstellen können sich ändern.
 - Für mehr Geräte oder geänderte Auswahl den Apple-Eintrag neu konfigurieren (derzeit ggf. entfernen und neu hinzufügen). Unter Konfigurieren kann das Intervall geändert werden. Reauthentifizierung für abgelaufene Sitzungen ist vorgesehen.
+
+## Apple-Anmeldung: Fehlerbehebung
+
+Verwende das normale Apple-Account-Passwort, kein app-spezifisches Passwort. Wenn kein Code ankommt oder der Code abgelaufen ist, wähle im Bestätigungsdialog **Neuen Code anfordern** und lasse das Codefeld leer. Bei wiederholten Apple-Fehlern nicht fortlaufend neue Codes anfordern. Unter Einstellungen → System → Protokolle nach FindMy Live suchen; die Integration protokolliert nur Fehlerklasse und Phase, nicht Zugangsdaten. Die Beta wurde noch nicht mit einem echten Account getestet.
 
 ## Beta testen und Fehler melden
 

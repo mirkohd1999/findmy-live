@@ -1,11 +1,30 @@
 """GUI-only setup; no YAML. Separate accounts for devices and accessories."""
 import json
+import logging
 from uuid import uuid4
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 from .const import DOMAIN
-from .providers import provider, AuthRequired
+from .providers import provider, AuthRequired, CodeDeliveryFailed
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def error_key(exc, fallback):
+    # Never include exception messages, account identifiers, passwords or codes in logs.
+    name = type(exc).__name__
+    _LOGGER.warning('FindMy Live setup failed (%s): %s', fallback, name)
+    return {
+        'PyiCloudFailedLoginException': 'invalid_auth',
+        'PyiCloudPasswordException': 'invalid_auth',
+        'PyiCloudAccountLockedException': 'account_locked',
+        'PyiCloudAcceptTermsException': 'accept_terms',
+        'PyiCloudTrustedDeviceChallengeRequiredException': 'fresh_code',
+        'PyiCloudTrustedDevicePromptException': 'code_delivery',
+        'PyiCloudNoTrustedNumberAvailable': 'code_delivery',
+        'CodeDeliveryFailed': 'code_delivery',
+    }.get(name, fallback)
 
 
 def choice(options, multiple=False):
@@ -54,8 +73,10 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return await self._authenticated()
             except AuthRequired:
                 errors['base'] = 'unsupported_auth'
-            except Exception:
-                errors['base'] = 'cannot_connect'
+            except Exception as exc:
+                errors['base'] = error_key(exc, 'cannot_connect')
+                if isinstance(exc, CodeDeliveryFailed):
+                    return self._code_form(errors)
         fields = {vol.Required('email', default=self.data.get('email','')): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
                   vol.Required('password'): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}
         if self.data['mode'] == 'cloud':
@@ -76,10 +97,23 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason='unsupported_auth')
         return self.async_show_form(step_id='method', data_schema=vol.Schema({vol.Required('method'):choice(options)}), errors=errors)
 
+    def _code_form(self, errors=None):
+        fields = {vol.Optional('code', default=''): str}
+        if self.data['mode'] == 'cloud':
+            fields[vol.Optional('resend', default=False)] = bool
+        return self.async_show_form(step_id='code', data_schema=vol.Schema(fields), errors=errors or {})
+
     async def async_step_code(self, user_input=None):
         errors = {}
         if user_input:
-            code = user_input['code'].strip()
+            if user_input.get('resend') and self.data['mode'] == 'cloud':
+                try:
+                    if not await self.client.restart_challenge():
+                        return await self._authenticated()
+                    return self._code_form()
+                except Exception as exc:
+                    return self._code_form({'base': error_key(exc, 'code_delivery')})
+            code = user_input.get('code','').strip()
             try:
                 if len(code) != 6 or not code.isdigit():
                     raise ValueError()
@@ -89,12 +123,17 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     from findmy import LoginState
                     await self.method.submit(code)
                     ok = self.client.account.login_state == LoginState.LOGGED_IN
-                if ok:
-                    return await self._authenticated()
-                errors['base'] = 'invalid_code'
-            except Exception:
-                errors['base'] = 'invalid_code'
-        return self.async_show_form(step_id='code', data_schema=vol.Schema({vol.Required('code'):str}), errors=errors)
+            except ValueError:
+                return self._code_form({'base': 'invalid_code'})
+            except Exception as exc:
+                return self._code_form({'base': error_key(exc, 'verification_failed')})
+            if not ok:
+                return self._code_form({'base': 'invalid_code'})
+            try:
+                return await self._authenticated()
+            except Exception as exc:
+                return self.async_abort(reason=error_key(exc, 'device_load_failed'))
+        return self._code_form(errors)
 
     async def _authenticated(self):
         if self.data['mode'] == 'airtag':

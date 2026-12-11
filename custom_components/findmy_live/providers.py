@@ -10,6 +10,10 @@ class AuthRequired(Exception):
     pass
 
 
+class CodeDeliveryFailed(Exception):
+    pass
+
+
 class Cloud:
     def __init__(self, hass, data):
         self.hass, self.data = hass, data
@@ -26,16 +30,29 @@ class Cloud:
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.api = PyiCloudService(self.data['email'], self.data['password'],
                                    cookie_directory=str(path), refresh_interval=None,
+                                   client_id=self.data['storage_id'], authenticate=False,
                                    with_family=self.data.get('family', False))
+        self.api.authenticate()
         return self.api.requires_2fa
 
     async def open(self):
         return await self.run(self._open)
 
     async def challenge(self):
-        if await self.run(lambda: bool(self.api.security_key_names)):
-            raise AuthRequired('hardware_key')
-        await self.run(self.api.request_2fa_code)
+        def request():
+            if self.api.security_key_names or self.api.two_factor_delivery_method == 'security_key':
+                raise AuthRequired('hardware_key')
+            if not self.api.request_2fa_code():
+                raise CodeDeliveryFailed()
+        await self.run(request)
+
+    async def restart_challenge(self):
+        # Start a fresh authenticated challenge only on explicit user request.
+        await self.run(lambda: self.api.authenticate(force_refresh=True))
+        if self.api.requires_2fa:
+            await self.challenge()
+            return True
+        return False
 
     async def verify(self, code):
         def verify():
@@ -73,9 +90,12 @@ class Cloud:
         await self.run(lambda: self.api.devices[key].play_sound())
 
     async def close(self):
-        if self.api:
-            await self.run(self.api.stop_monitoring)
-            await self.run(self.api.session.close)
+        if self.api is not None:
+            api, self.api = self.api, None
+            try:
+                await self.run(api.stop_monitoring)
+            finally:
+                await self.run(api.session.close)
 
 
 class Accessories:

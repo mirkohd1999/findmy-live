@@ -25,9 +25,10 @@
       },
       "code": {
         "title": "Two-factor verification",
-        "description": "Enter the six-digit code from Apple.",
+        "description": "Enter the six-digit Apple code. If no code arrives, select Request a new code and leave the code field empty.",
         "data": {
-          "code": "Verification code"
+          "code": "Verification code",
+          "resend": "Request a new code"
         }
       },
       "devices": {
@@ -51,14 +52,28 @@
       "cannot_connect": "Connection failed. Check your account and network.",
       "unsupported_auth": "This authentication method is not supported yet.",
       "invalid_code": "Invalid code or Apple unavailable.",
-      "invalid_accessory": "Invalid accessory export or authorization missing."
+      "invalid_accessory": "Invalid accessory export or authorization missing.",
+      "invalid_auth": "Apple rejected the sign-in. Use your normal Apple Account password.",
+      "account_locked": "Apple has locked the account. Check account.apple.com.",
+      "accept_terms": "Sign in at icloud.com and review pending terms.",
+      "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
+      "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
+      "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
+      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs."
     },
     "abort": {
       "already_configured": "Already configured",
       "no_devices": "No devices found",
       "unsupported_auth": "This authentication method is not supported yet.",
       "reauth_successful": "Account reconnected",
-      "wrong_account": "Please use the same Apple account."
+      "wrong_account": "Please use the same Apple account.",
+      "invalid_auth": "Apple rejected the sign-in. Use your normal Apple Account password.",
+      "account_locked": "Apple has locked the account. Check account.apple.com.",
+      "accept_terms": "Sign in at icloud.com and review pending terms.",
+      "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
+      "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
+      "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
+      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs."
     }
   },
   "options": {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b2 – Apple sign-in fixes
+- Handle unsuccessful 2FA delivery and explicitly request a fresh challenge.
+- Separate verification and device-load errors; log sanitized exception classes.
+- Preserve a stable client identity and close partially initialized sessions.
+- Real Apple account verification still outstanding.
+
+
 ## 0.2.0b1 – First public beta
 - Direct Apple login with code-based two-factor authentication.
 - Authorized accessory import and Find My report polling.

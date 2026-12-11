@@ -25,9 +25,10 @@
       },
       "code": {
         "title": "Zwei-Faktor-Bestätigung",
-        "description": "Gib den sechsstelligen Code von Apple ein.",
+        "description": "Gib den sechsstelligen Apple-Code ein. Falls kein Code angekommen ist, wähle Neuen Code anfordern und lasse das Codefeld leer.",
         "data": {
-          "code": "Bestätigungscode"
+          "code": "Bestätigungscode",
+          "resend": "Neuen Code anfordern"
         }
       },
       "devices": {
@@ -51,14 +52,28 @@
       "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Account und Netzwerk.",
       "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
       "invalid_code": "Code ungültig oder Apple nicht erreichbar.",
-      "invalid_accessory": "Zubehördatei ungültig oder Zustimmung fehlt."
+      "invalid_accessory": "Zubehördatei ungültig oder Zustimmung fehlt.",
+      "invalid_auth": "Apple hat die Anmeldung abgelehnt. Verwende das normale Apple-Account-Passwort.",
+      "account_locked": "Apple hat den Account gesperrt. Prüfe deinen Account auf account.apple.com.",
+      "accept_terms": "Bitte melde dich auf icloud.com an und prüfe ausstehende Nutzungsbedingungen.",
+      "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
+      "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
+      "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
+      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",
       "no_devices": "Keine Geräte gefunden",
       "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
       "reauth_successful": "Account erneut verbunden",
-      "wrong_account": "Bitte denselben Apple-Account verwenden."
+      "wrong_account": "Bitte denselben Apple-Account verwenden.",
+      "invalid_auth": "Apple hat die Anmeldung abgelehnt. Verwende das normale Apple-Account-Passwort.",
+      "account_locked": "Apple hat den Account gesperrt. Prüfe deinen Account auf account.apple.com.",
+      "accept_terms": "Bitte melde dich auf icloud.com an und prüfe ausstehende Nutzungsbedingungen.",
+      "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
+      "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
+      "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
+      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle."
     }
   },
   "options": {
