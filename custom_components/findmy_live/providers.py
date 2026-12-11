@@ -1,7 +1,9 @@
 """Project-owned provider implementation; no third-party Apple libraries."""
 from datetime import datetime, timezone
 from typing import Protocol
-from .model import Position, coordinates, number
+from .model import Position, coordinates, number, cloud_position
+from .apple_web import WebSession, SessionExpired
+import asyncio
 
 class LocationProvider(Protocol):
     async def open(self) -> None: ...
@@ -55,10 +57,60 @@ class Local:
     async def close(self):
         pass
 
+class Apple:
+    def __init__(self,hass,data):
+        self.hass=hass
+        self.session=None
+        self.lock=asyncio.Lock()
+
+    async def run(self,func,*args):
+        async with self.lock:
+            return await self.hass.async_add_executor_job(func,*args)
+
+    async def open(self):
+        # TLS initialization can load certificate files; keep it off HA's event loop.
+        self.session=await self.hass.async_add_executor_job(WebSession)
+
+    async def sign_in(self,email,password,family):
+        return await self.run(self.session.sign_in,email,password,family)
+
+    async def code(self,code):
+        await self.run(self.session.verify,code)
+
+    async def resend(self):
+        await self.run(self.session.request_code)
+
+    async def read(self):
+        try:
+            devices=await self.run(self.session.locations)
+        except SessionExpired:
+            raise AuthRequired() from None
+        return {item['id']:cloud_position(item['id'],item,item.get('location') if isinstance(item.get('location'),dict) else None) for item in devices}
+
+    async def ring(self,key):
+        await self.run(self.session.ring,key)
+
+    async def close(self):
+        if self.session is not None:
+            session,self.session=self.session,None
+            await self.run(session.close)
+
+def runtime_clients(hass):
+    return hass.data.setdefault('findmy_live_native_clients',{})
+
+async def remove_client(hass,storage_id,expected=None):
+    cache=runtime_clients(hass)
+    if expected is not None and cache.get(storage_id) is not expected:
+        return
+    old=cache.pop(storage_id,None)
+    if old:
+        await old.close()
+
 def provider(hass,data):
     if data['mode'] == 'demo':
         return Demo(hass,data)
     if data['mode'] == 'local':
         return Local(hass,data)
-    # Do not silently substitute another Apple implementation.
-    raise ValueError('Direct Apple provider is not implemented in the native development branch')
+    if data['mode'] == 'apple':
+        return Apple(hass,data)
+    raise ValueError('Unknown provider')

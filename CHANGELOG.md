@@ -1,5 +1,13 @@
 # Native development
 
+## 0.3.0.dev2
+- Experimental own Apple web sign-in, SRP, trusted-device verification and Find My device requests.
+- RAM-only session handoff and reauthentication after restart.
+- Device selection and sound request GUI; no extra runtime packages.
+- Offline protocol tests; live Apple/HA validation and cryptographic review outstanding.
+- No AirTag report client or beta release.
+
+
 ## 0.3.0.dev1
 - Standalone foundation with no additional runtime packages.
 - Demo and optional HA GPS source.

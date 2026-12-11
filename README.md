@@ -1,24 +1,30 @@
 # FindMy Live – Native Entwicklung
 
-> **Entwicklungszweig 0.3.0.dev1. Kein offizielles Beta-Update.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der bisherige Beta-Zweig main bleibt unverändert.
-
-Ziel: vollständig eigenständiger Apple-Client, eigener Einrichtungsassistent und eigene Kartenoberfläche ohne fremde Apple-Client-Bibliotheken oder kopierten Integrationscode.
+> **0.3.0.dev2 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
-- Keine zusätzlichen Python-Pakete in der Manifest-Requirements-Liste.
-- Eigene Provider-Schnittstelle, Geräte- und Akku-Entitäten, GUI-Konfiguration und OpenStreetMap-Panel.
-- Demo-Modus mit fiktiven Daten.
-- Optionaler, lokaler Lesezugriff auf bereits vorhandene HA-device_tracker-Entitäten (keine zusätzliche Integration wird installiert; echte Koordinaten setzen eine vorhandene GPS-Datenquelle voraus).
-- Direkte Apple-Anmeldung, 2FA, AirTag-Berichte und Klingeln sind in diesem Entwicklungszweig **noch nicht implementiert**. Der Assistent nimmt keine Apple-Anmeldedaten entgegen.
-- Die benötigten Home-Assistant-Core-Schnittstellen und OpenStreetMap-Kartenkacheln bleiben systembedingte Abhängigkeiten. Keine zusätzlichen JavaScript-Bibliotheken.
+- Eigener iCloud-Webclient mit HTTP/TLS und In-Memory-CookieJar aus der Python-Standardbibliothek, ohne pyicloud, FindMy.py oder weitere installierte Pakete.
+- Experimenteller SRP-Anmeldeablauf, vertrauenswürdiges Gerät mit sechsstelliger 2FA, Geräteabruf und Klingelanfrage.
+- Eigene GUI für Anmeldung, Geräteauswahl und Einstellungen, Deutsch/Englisch; OpenStreetMap-Panel.
+- E-Mail und Passwort nur zur Anmeldung im RAM; keine Passwort- oder Cookie-Dateien. Sitzung im RAM, erneute Anmeldung nach vollständigem HA-Neustart. Im Konfigurationseintrag bleiben eine pseudonyme SHA-256-Kennung und Geräteeinstellungen. Die Kennung ist kein Schutz gegen das Erraten bekannter E-Mail-Adressen. RAM schützt nicht gegen privilegierte Prozesse, Swap oder Speicherabbilder.
+- Demo und optional vorhandene HA-GPS-Entitäten.
+- AirTag-/Find-My-Netzwerk-Berichte, SMS-2FA, Hardware-Schlüssel und Passkeys sind noch nicht implementiert.
+- Apple-Webprotokoll ist inoffiziell. Ein erfolgreiches Ergebnis in simulierten Tests bedeutet nicht, dass die echte Anmeldung funktioniert. Keine Sicherheitsfunktionen bei Apple abschalten.
 
-## Test
+## Installation zum Entwicklertest
 
-Nur auf einem separaten Home-Assistant-Testsystem installieren. Ordner custom_components/findmy_live nach /config/custom_components kopieren, neu starten, Integration FindMy Live (Native development) hinzufügen und Demo auswählen. OpenStreetMap lädt sichtbare Kartenkacheln über das Internet; der Anbieter erhält Anfragen zur angezeigten Region. Keine Migration von Beta 5 und kein Release auf main. Der Demo-Modus und HA-GPS-Modus sind noch nicht in einem laufenden Home Assistant getestet.
+Nur auf einem separaten Testsystem. Ordner custom_components/findmy_live nach /config/custom_components kopieren, neu starten, Integration FindMy Live (Native development) hinzufügen. Zuerst Demo testen. Danach kann mit einem eigenen Testaccount die experimentelle Apple-Option geprüft werden. Keine Migration von Beta 5 und kein Release auf main.
 
-## Anforderungen an den eigenen Apple-Client
+Bei Apple-Fehlern nicht wiederholt anmelden. In Home Assistant unter Einstellungen → System → Protokolle nach Native Apple client suchen; Fehlerphase und numerischer HTTP-Status reichen für die Diagnose. Niemals Passwörter, Bestätigungscodes, Sitzungsdaten oder tatsächliche Standortdaten in Issues veröffentlichen.
 
-Siehe [Entwicklungsplan](docs/NATIVE_CLIENT.md). Apple veröffentlicht keine allgemeine unterstützte Schnittstelle für den hier gewünschten Abruf der Geräte und AirTags eines Apple-Accounts. Eine eigenständige, sichere und funktionsfähige Implementierung muss erst entwickelt und mit autorisierten Testgeräten validiert werden. Keine Anmeldedaten, Sitzungsdaten, Zubehörschlüssel oder echten Koordinaten auf GitHub veröffentlichen.
+OpenStreetMap lädt sichtbare Kartenkacheln über das Internet. Der Anbieter erhält Anfragen zur angezeigten Region. Home Assistant und seine nativen APIs bleiben die Zielplattform. Keine zusätzliche Frontend-Bibliothek.
 
-MIT-Lizenz.
+## Entwicklungsreferenzen
+
+Die eigene Implementierung orientiert sich an öffentlich beschriebenen Protokollabläufen, nicht an kopiertem Integrationsquellcode:
+- [RFC 5054](https://www.rfc-editor.org/rfc/rfc5054) – standardisierte SRP-Gruppe.
+- [Öffentliche Beschreibung des Apple-Webprotokolls](https://github.com/Sank6/iCloud-Keychain-for-Linux/blob/main/RESEARCH.md) – Protokollbeschreibung, kein übernommener Quellcode.
+- [Apple Find My](https://developer.apple.com/find-my/) – offizielle Zubehörprogramm-Informationen.
+
+Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizenz.

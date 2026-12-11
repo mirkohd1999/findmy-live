@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – Eigenentwicklung",
-        "description": "Die direkte Apple-Anbindung ist noch nicht implementiert. Teste den Demo-Modus oder wähle vorhandene HA-GPS-Entitäten.",
+        "description": "Der eigene Apple-Webclient ist experimentell und noch nicht mit einem echten Apple-Konto geprüft. Verwende zunächst ein separates Testsystem. AirTags sind noch nicht unterstützt.",
         "data": {
           "mode": "Quelle"
         }
@@ -15,15 +15,45 @@
           "selected": "GPS-Entitäten",
           "interval": "Aktualisierungsintervall (Sekunden)"
         }
+      },
+      "login": {
+        "title": "Apple-Account verbinden (experimentell)",
+        "description": "E-Mail und Passwort werden nur für den Anmeldevorgang im RAM verarbeitet. Die Sitzung bleibt im RAM. Nach einem vollständigen Neustart erneut anmelden. Keine echten Zugangsdaten in Fehlermeldungen teilen.",
+        "data": {
+          "email": "Apple-Account",
+          "password": "Passwort",
+          "family": "Freigegebene Familiengeräte"
+        }
+      },
+      "code": {
+        "title": "Zwei-Faktor-Bestätigung",
+        "description": "Gib den sechsstelligen Code von einem vertrauenswürdigen Apple-Gerät ein. Bei fehlendem Code nur bei Bedarf erneut anfordern.",
+        "data": {
+          "code": "Bestätigungscode",
+          "resend": "Neuen Code anfordern"
+        }
+      },
+      "devices": {
+        "title": "Apple-Geräte auswählen",
+        "data": {
+          "selected": "Geräte",
+          "interval": "Abfrageintervall (Sekunden)"
+        }
       }
     },
     "error": {
-      "invalid_sources": "Bitte verfügbare GPS-Entitäten auswählen."
+      "invalid_sources": "Bitte verfügbare GPS-Entitäten auswählen.",
+      "apple_failed": "Apple-Anfrage fehlgeschlagen. Unter System → Protokolle den Fehlerabschnitt und HTTP-Status prüfen.",
+      "invalid_code": "Bitte einen sechsstelligen Code eingeben."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet.",
       "no_sources": "Keine vorhandenen GPS-Tracker verfügbar.",
-      "apple_not_implemented": "Die eigene Apple-Anmeldung ist noch nicht implementiert. Es wurden keine Zugangsdaten erfasst."
+      "apple_not_implemented": "Die eigene Apple-Anmeldung ist noch nicht implementiert. Es wurden keine Zugangsdaten erfasst.",
+      "apple_failed": "Apple-Anfrage fehlgeschlagen. Prüfe die Protokolle.",
+      "no_devices": "Apple meldet keine Geräte.",
+      "wrong_account": "Bitte denselben Apple-Account verwenden.",
+      "reauth_successful": "Erneute Anmeldung abgeschlossen."
     }
   },
   "options": {
@@ -40,6 +70,11 @@
     "sensor": {
       "battery": {
         "name": "Akku"
+      }
+    },
+    "button": {
+      "ring": {
+        "name": "Klingeln lassen"
       }
     }
   }

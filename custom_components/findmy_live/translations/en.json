@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – native development",
-        "description": "The direct Apple client is not implemented. Test the demo or select existing HA GPS entities.",
+        "description": "The native Apple web client is experimental and has not been validated with a real Apple account. Use a separate test system. AirTags are not supported yet.",
         "data": {
           "mode": "Source"
         }
@@ -15,15 +15,45 @@
           "selected": "GPS entities",
           "interval": "Update interval (seconds)"
         }
+      },
+      "login": {
+        "title": "Connect Apple account (experimental)",
+        "description": "Email and password are processed in RAM for sign-in. Session remains in RAM. Reauthenticate after a full restart. Never share credentials in issue reports.",
+        "data": {
+          "email": "Apple Account",
+          "password": "Password",
+          "family": "Include shared family devices"
+        }
+      },
+      "code": {
+        "title": "Two-factor verification",
+        "description": "Enter the six-digit code from a trusted Apple device. Request a new code only when needed.",
+        "data": {
+          "code": "Verification code",
+          "resend": "Request a new code"
+        }
+      },
+      "devices": {
+        "title": "Select Apple devices",
+        "data": {
+          "selected": "Devices",
+          "interval": "Polling interval (seconds)"
+        }
       }
     },
     "error": {
-      "invalid_sources": "Choose available GPS entities."
+      "invalid_sources": "Choose available GPS entities.",
+      "apple_failed": "Apple request failed. Check System → Logs for the phase and HTTP status.",
+      "invalid_code": "Enter a six-digit code."
     },
     "abort": {
       "already_configured": "Already configured.",
       "no_sources": "No existing GPS trackers are available.",
-      "apple_not_implemented": "Native Apple sign-in is not implemented. No credentials were collected."
+      "apple_not_implemented": "Native Apple sign-in is not implemented. No credentials were collected.",
+      "apple_failed": "Apple request failed. Check logs.",
+      "no_devices": "Apple reported no devices.",
+      "wrong_account": "Use the same Apple account.",
+      "reauth_successful": "Reauthentication complete."
     }
   },
   "options": {
@@ -40,6 +70,11 @@
     "sensor": {
       "battery": {
         "name": "Battery"
+      }
+    },
+    "button": {
+      "ring": {
+        "name": "Play sound"
       }
     }
   }

@@ -2,21 +2,41 @@
 from pathlib import Path
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, ConfigEntryAuthFailed
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from .const import DOMAIN, PLATFORMS, VERSION
-from .providers import provider
+from .providers import provider, runtime_clients, remove_client, AuthRequired
 from .coordinator import LiveCoordinator
 
 async def async_setup(hass, config):
+    async def stop(_event):
+        for storage_id in list(runtime_clients(hass)):
+            await remove_client(hass,storage_id)
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP,stop)
     return True
 
 async def async_setup_entry(hass,entry):
-    if entry.data.get('mode') not in ('local','demo'):
+    if entry.data.get('mode') not in ('local','demo','apple'):
         raise ConfigEntryNotReady('Use a clean test installation for the native development branch')
-    client=provider(hass,entry.data)
-    await client.open()
+    apple=entry.data['mode']=='apple'
+    if apple:
+        client=runtime_clients(hass).get(entry.data['storage_id'])
+        if client is None:
+            raise ConfigEntryAuthFailed('Reconnect after Home Assistant restart')
+    else:
+        client=provider(hass,entry.data)
+        await client.open()
     coordinator=LiveCoordinator(hass,entry,client)
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except (AuthRequired,ConfigEntryAuthFailed):
+        if apple:
+            await remove_client(hass,entry.data['storage_id'],client)
+        raise ConfigEntryAuthFailed('Reconnect Apple account') from None
+    except Exception:
+        if not apple:
+            await client.close()
+        raise
     entry.runtime_data=coordinator
     data=hass.data.setdefault(DOMAIN,{'entries':set(),'static':False})
     if not data['static']:
@@ -32,19 +52,25 @@ async def async_setup_entry(hass,entry):
         data['entries'].discard(entry.entry_id)
         if not data['entries']:
             frontend.async_remove_panel(hass,'findmy-live')
-        await client.close()
+        if not apple:
+            await client.close()
         raise
     return True
 
 async def async_unload_entry(hass,entry):
     if not await hass.config_entries.async_unload_platforms(entry,PLATFORMS):
         return False
-    await entry.runtime_data.client.close()
+    if entry.data['mode']!='apple':
+        await entry.runtime_data.client.close()
     data=hass.data[DOMAIN]
     data['entries'].discard(entry.entry_id)
     if not data['entries']:
         frontend.async_remove_panel(hass,'findmy-live')
     return True
+
+async def async_remove_entry(hass,entry):
+    if entry.data.get('mode')=='apple':
+        await remove_client(hass,entry.data['storage_id'])
 
 async def async_migrate_entry(hass,entry):
     # No migration of old Apple configurations on this deliberately separate branch.
