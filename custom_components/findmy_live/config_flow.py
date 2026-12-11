@@ -149,7 +149,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             selected=list(user_input['devices'])
             if selected and set(selected)<=set(self.devices):
                 self.data['selected']=selected
-                self.data.setdefault('interval',120)
+                self.data.setdefault('interval',30)
                 return await self.async_step_device_name() if user_input.get('rename') else await self._finish_devices()
             errors['base']='invalid_sources'
         options=[{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in self.devices.items()]
@@ -223,4 +223,4 @@ class FindMyOptions(config_entries.OptionsFlow):
         if user_input:
             return self.async_create_entry(title='', data=user_input)
         return self.async_show_form(step_id='init', data_schema=vol.Schema({
-            vol.Required('interval', default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',120))):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}))
+            vol.Required('interval', default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))

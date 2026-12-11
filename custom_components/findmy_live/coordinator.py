@@ -11,7 +11,7 @@ class LiveCoordinator(DataUpdateCoordinator):
         self.client, self.entry = client, entry
         self.selected = set(entry.data.get('selected', []))
         super().__init__(hass, logging.getLogger(__name__), name='FindMy Live',
-                         config_entry=entry, update_interval=timedelta(seconds=entry.options.get('interval',entry.data.get('interval',120))))
+                         config_entry=entry, update_interval=timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30))))))
 
     async def _async_update_data(self):
         try:

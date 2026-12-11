@@ -4,7 +4,7 @@
 
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-> **0.2.0b7 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+> **0.2.0b8 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
 
 [Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
 
@@ -16,13 +16,13 @@
 - device_tracker, Akku-Sensor und Klingel-Button für iCloud-Geräte; Klingeln mit Bestätigung im Kartenpanel. Apple entscheidet über die tatsächliche Ausführung; AirTag-Klingeln wird nicht unterstützt.
 - Direkte Abfrage von Find-My-Netzwerk-Berichten über findmy für autorisiert importiertes Zubehör. Separater Einrichtungsablauf mit 2FA und Import der vorhandenen Zubehör-JSON. Kein automatischer Import aller AirTags; kein Umgehen von Geräteschutz oder Anti-Stalking-Funktionen.
 - Demo-Modus mit fiktiven Standorten in Berlin, ohne Apple-Zugangsdaten; keine Klingelaktionen.
-- Polling: 120 Sekunden für Apple-Geräte, 300 Sekunden für Zubehör (konfigurierbar 60–1800 Sekunden). Die Karte reagiert auf HA-Entitätsänderungen, Apple liefert jedoch keine garantierte Live-GPS-Übertragung. Standortzeit bleibt die vom Anbieter gemeldete Zeit, nicht der Abfragezeitpunkt.
+- Polling: 30 Sekunden für neue Apple-Geräte, 300 Sekunden für bestehende Zubehör-Einträge ohne eigene Intervallwahl (konfigurierbar 30–1800 Sekunden). Die Karte reagiert auf HA-Entitätsänderungen, Apple liefert jedoch keine garantierte Live-GPS-Übertragung. Standortzeit bleibt die vom Anbieter gemeldete Zeit, nicht der Abfragezeitpunkt.
 
 ## Installation der Beta
 
 1. Backup erstellen. Ein separates Testsystem wird empfohlen.
 2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
-3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b7 auswählen, sobald das Vorabrelease verfügbar ist.
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b8 auswählen, sobald das Vorabrelease verfügbar ist.
 4. Integration installieren, Home Assistant neu starten.
 5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
 6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Die OpenStreetMap-Straßenkarte wird automatisch geladen.
@@ -76,4 +76,6 @@ Nach der Geräteauswahl kannst du optional auf einer gemeinsamen Seite eigene An
 
 ## Einfacher Einrichtungsassistent (Beta 7)
 
-Demo oder Apple wählen, bei Apple anmelden, gegebenenfalls 2FA eingeben und anschließend gewünschte Geräte auswählen. Bei der Ersteinrichtung sind die verfügbaren Geräte vorausgewählt, einschließlich freigegebener Familiengeräte, soweit Apple sie meldet. Das Standardintervall beträgt 120 Sekunden; es lässt sich später unter Konfigurieren ändern. Namen sind optional auf einer gemeinsamen Seite editierbar. Bei erneuter Anmeldung bleibt die bisherige Auswahl erhalten, wenn alle ausgewählten Geräte verfügbar sind. Der Hauptzweig verwendet weiterhin die bisherigen Apple-Bibliotheken; eine automatische AirTag-Erkennung ist nicht implementiert.
+Demo oder Apple wählen, bei Apple anmelden, gegebenenfalls 2FA eingeben und anschließend gewünschte Geräte auswählen. Bei der Ersteinrichtung sind die verfügbaren Geräte vorausgewählt, einschließlich freigegebener Familiengeräte, soweit Apple sie meldet. Das Standardintervall beträgt 30 Sekunden; es lässt sich später unter Konfigurieren ändern. Namen sind optional auf einer gemeinsamen Seite editierbar. Bei erneuter Anmeldung bleibt die bisherige Auswahl erhalten, wenn alle ausgewählten Geräte verfügbar sind. Der Hauptzweig verwendet weiterhin die bisherigen Apple-Bibliotheken; eine automatische AirTag-Erkennung ist nicht implementiert.
+
+Bereits eingerichtete Abfrageintervalle bleiben erhalten. Unter Konfigurieren kann das Intervall auf 30–1800 Sekunden eingestellt werden. Apple kann häufige Anfragen begrenzen; bei Fehlern ein längeres Intervall wählen. Eine Abfrage garantiert keinen neuen Standort.

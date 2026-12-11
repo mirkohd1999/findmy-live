@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0b8 – Polling interval
+- Default Apple device polling every 30 seconds; configurable from 30 to 1800 seconds.
+- Preserve existing polling preferences and clamp scheduler bounds.
+- Apple report cadence may differ; legacy provider dependencies unchanged.
+
+
 ## 0.2.0b7 – Simpler setup
 - Start with Demo or all Apple devices; select discovered devices after login.
 - Automatic default polling interval, optional device names on one page, no separate family setting during setup.
