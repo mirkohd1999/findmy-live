@@ -61,7 +61,10 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             selected=list(user_input['selected'])
             valid={o['value'] for o in options}
             if selected and set(selected)<=valid:
-                return self.async_create_entry(title='FindMy Live – HA GPS',data={'mode':'local','storage_id':uuid4().hex,'selected':selected,'interval':user_input['interval']})
+                self.settings={'mode':'local','storage_id':uuid4().hex,'selected':selected,'interval':user_input['interval']}
+                self.original_names={key:self.hass.states.get(key).name for key in selected}
+                self.name_index=0
+                return await self.async_step_device_name()
             errors['base']='invalid_sources'
         return self.async_show_form(step_id='local',data_schema=vol.Schema({
             vol.Required('selected'):vol.All(choice(options,True),vol.Length(min=1)),
@@ -140,22 +143,46 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             selected=list(user_input['selected'])
             if selected and set(selected)<=set(self.devices):
                 self.settings.update(selected=selected,interval=user_input['interval'])
-                # Allowlist: only device preferences, no credentials or session tokens.
-                data={key:self.settings[key] for key in ('mode','storage_id','interval','family','selected')}
-                cache=runtime_clients(self.hass)
-                old=cache.get(data['storage_id'])
-                cache[data['storage_id']]=self.client
-                self.client=None
-                if old:
-                    await old.close()
-                if self.reauth:
-                    return self.async_update_reload_and_abort(self._get_reauth_entry(),data=data)
-                return self.async_create_entry(title='FindMy Live – Apple',data=data)
+                self.original_names={key:self.devices[key].name for key in selected}
+                self.name_index=0
+                return await self.async_step_device_name()
             errors['base']='invalid_sources'
         default=[key for key in self.settings.get('selected',self.devices) if key in self.devices]
         return self.async_show_form(step_id='devices',data_schema=vol.Schema({
             vol.Required('selected',default=default):vol.All(choice(options,True),vol.Length(min=1)),
             vol.Required('interval',default=self.settings.get('interval',120)):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}),errors=errors)
+
+    async def async_step_device_name(self,user_input=None):
+        keys=self.settings['selected']
+        names=self.settings.setdefault('device_names',{})
+        errors={}
+        if user_input is not None:
+            value=user_input['name'].strip()
+            if not value or len(value)>100:
+                errors['base']='invalid_name'
+            else:
+                names[keys[self.name_index]]=value
+                self.name_index+=1
+        if self.name_index<len(keys):
+            key=keys[self.name_index]
+            original=self.original_names[key]
+            return self.async_show_form(step_id='device_name',description_placeholders={
+                'device':original,'number':str(self.name_index+1),'total':str(len(keys))},
+                data_schema=vol.Schema({vol.Required('name',default=names.get(key,original)[:100]):str}),errors=errors)
+        # Persist only selected aliases and ordinary settings, not authentication.
+        data={key:self.settings[key] for key in ('mode','storage_id','interval','family','selected','device_names') if key in self.settings}
+        data['device_names']={key:names[key] for key in keys}
+        if data['mode']=='local':
+            return self.async_create_entry(title='FindMy Live – HA GPS',data=data)
+        cache=runtime_clients(self.hass)
+        old=cache.get(data['storage_id'])
+        cache[data['storage_id']]=self.client
+        self.client=None
+        if old:
+            await old.close()
+        if self.reauth:
+            return self.async_update_reload_and_abort(self._get_reauth_entry(),data=data)
+        return self.async_create_entry(title='FindMy Live – Apple',data=data)
 
     async def async_step_airtag_import(self,user_input=None):
         errors={}
@@ -183,7 +210,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if entry_data.get('mode')=='airtag_import':
             self.settings={key:entry_data[key] for key in ('mode','storage_id','name')}
             return await self.async_step_airtag_import()
-        self.settings={key:entry_data[key] for key in ('mode','storage_id','interval','family','selected') if key in entry_data}
+        self.settings={key:entry_data[key] for key in ('mode','storage_id','interval','family','selected','device_names') if key in entry_data}
         return await self.async_step_login()
 
     @staticmethod

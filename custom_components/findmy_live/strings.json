@@ -48,6 +48,13 @@
           "report": "Report export (JSON)",
           "authorized": "I am authorized to locate this accessory"
         }
+      },
+      "device_name": {
+        "title": "Name your devices",
+        "description": "Device {number} of {total}: {device}. Keep the suggested name or enter your own.",
+        "data": {
+          "name": "Display name"
+        }
       }
     },
     "error": {
@@ -56,7 +63,8 @@
       "invalid_code": "Enter a six-digit code.",
       "authorization_required": "Confirm your authorization.",
       "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
-      "older_report": "This report is not newer than the existing report."
+      "older_report": "This report is not newer than the existing report.",
+      "invalid_name": "Enter a name between 1 and 100 characters."
     },
     "abort": {
       "already_configured": "Already configured.",

@@ -48,6 +48,13 @@
           "report": "Berichtsexport (JSON)",
           "authorized": "Ich bin zur Ortung berechtigt"
         }
+      },
+      "device_name": {
+        "title": "Gerätenamen vergeben",
+        "description": "Gerät {number} von {total}: {device}. Du kannst den vorgeschlagenen Namen behalten oder einen eigenen Namen eingeben.",
+        "data": {
+          "name": "Anzeigename"
+        }
       }
     },
     "error": {
@@ -56,7 +63,8 @@
       "invalid_code": "Bitte einen sechsstelligen Code eingeben.",
       "authorization_required": "Bitte bestätige deine Berechtigung.",
       "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
-      "older_report": "Der Bericht ist nicht neuer als der vorhandene."
+      "older_report": "Der Bericht ist nicht neuer als der vorhandene.",
+      "invalid_name": "Bitte einen Namen mit 1–100 Zeichen eingeben."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet.",

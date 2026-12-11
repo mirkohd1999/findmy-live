@@ -1,5 +1,12 @@
 # Native development
 
+## 0.3.0.dev4
+- Add per-device display names during Apple and HA GPS setup.
+- Use aliases in map markers and newly created devices.
+- New versioned map module and custom-element name to avoid stale offline-grid panels.
+- Explicit tile layers, timeout and reload handling. Live browser verification pending.
+
+
 ## 0.3.0.dev3
 - Add independent offline encrypted AirTag report decoder and authorized GUI import/update.
 - Preserve original observation time and keep keys/reports out of config entries.

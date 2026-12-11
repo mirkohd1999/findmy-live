@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev3 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev4 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -25,3 +25,9 @@ Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizen
 ## AirTag-Berichtimport (experimentell)
 
 [Importformat und Grenzen](docs/AIRTAG_REPORTS.md). Im Einrichtungsassistenten AirTag – verschlüsselter Bericht wählen, einen autorisierten Bericht importieren und später über Konfigurieren einen neueren Bericht laden. Es handelt sich nicht um eine Live-Ortung: kein automatisches Schlüssel-Exportwerkzeug, keine Apple-Netzwerk-Anmeldung für Zubehör und kein automatischer Berichtabruf. Der letzte Standort bleibt im laufenden Prozess; Home Assistants Recorder kann Standortentitäten dauerhaft protokollieren. Nach vollständigem Neustart erneut importieren. Keine Schlüssel oder Berichte in Issues hochladen.
+
+## Karte und Gerätenamen
+
+Nach der Geräteauswahl kannst du für jedes ausgewählte Apple-Gerät oder jede HA-GPS-Quelle einen eigenen Anzeigenamen vergeben. Der Name erscheint auf der Karte und bei neu angelegten Geräten in Home Assistant. AirTag-Berichtimporte besitzen bereits ein Namensfeld.
+
+Die neue Oberfläche zeigt im Kopf **Map r6**. Falls du noch ein Koordinatengitter siehst, aktualisiere das Paket, starte Home Assistant neu und lade die Seite erneut. OpenStreetMap muss im Browser erreichbar sein. Wenn Kacheln nicht geladen werden, zeigt die Karte nach spätestens 15 Sekunden einen Hinweis. Mit **Karte neu laden** kannst du es erneut versuchen. Kein anderer Kartenanbieter und keine zusätzliche Bibliothek.
