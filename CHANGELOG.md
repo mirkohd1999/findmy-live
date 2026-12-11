@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0b3 – Login diagnostics
+- Do not treat every failed Apple login as a wrong password.
+- Log only exception class and numeric HTTP/Apple error codes, including wrapped errors.
+- Distinguish rate limiting and service errors from unconfirmed authentication failures.
+
+
 ## 0.2.0b2 – Apple sign-in fixes
 - Handle unsuccessful 2FA delivery and explicitly request a fresh challenge.
 - Separate verification and device-load errors; log sanitized exception classes.

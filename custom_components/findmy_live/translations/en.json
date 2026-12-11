@@ -59,7 +59,9 @@
       "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
       "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
       "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
-      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs."
+      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
+      "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
+      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs."
     },
     "abort": {
       "already_configured": "Already configured",
@@ -73,7 +75,9 @@
       "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
       "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
       "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
-      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs."
+      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
+      "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
+      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs."
     }
   },
   "options": {

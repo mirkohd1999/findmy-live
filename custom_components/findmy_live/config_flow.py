@@ -6,25 +6,17 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 from .const import DOMAIN
+from .diagnostics import classify
 from .providers import provider, AuthRequired, CodeDeliveryFailed
 
 _LOGGER = logging.getLogger(__name__)
 
 
 def error_key(exc, fallback):
-    # Never include exception messages, account identifiers, passwords or codes in logs.
-    name = type(exc).__name__
-    _LOGGER.warning('FindMy Live setup failed (%s): %s', fallback, name)
-    return {
-        'PyiCloudFailedLoginException': 'invalid_auth',
-        'PyiCloudPasswordException': 'invalid_auth',
-        'PyiCloudAccountLockedException': 'account_locked',
-        'PyiCloudAcceptTermsException': 'accept_terms',
-        'PyiCloudTrustedDeviceChallengeRequiredException': 'fresh_code',
-        'PyiCloudTrustedDevicePromptException': 'code_delivery',
-        'PyiCloudNoTrustedNumberAvailable': 'code_delivery',
-        'CodeDeliveryFailed': 'code_delivery',
-    }.get(name, fallback)
+    key, name, statuses, codes = classify(exc, fallback)
+    _LOGGER.warning('FindMy Live setup failed (%s): %s; HTTP=%s; Apple codes=%s',
+                    fallback, name, statuses, codes)
+    return key
 
 
 def choice(options, multiple=False):

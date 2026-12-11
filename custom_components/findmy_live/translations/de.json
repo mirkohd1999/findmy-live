@@ -59,7 +59,9 @@
       "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
       "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
       "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
-      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle."
+      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
+      "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
+      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle."
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",
@@ -73,7 +75,9 @@
       "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
       "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
       "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
-      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle."
+      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
+      "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
+      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle."
     }
   },
   "options": {
