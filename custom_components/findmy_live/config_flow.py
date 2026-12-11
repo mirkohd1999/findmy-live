@@ -48,9 +48,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason='apple_not_implemented')
         return self.async_show_form(step_id='user',data_schema=vol.Schema({vol.Required('mode'):choice([
             {'value':'demo','label':'Demo'},
-            {'value':'local','label':'Home Assistant GPS'},
-            {'value':'apple','label':'Apple – experimental / experimentell'},
-            {'value':'airtag_import','label':'AirTag – encrypted report import / verschlüsselter Bericht'}])}))
+            {'value':'apple','label':'Apple'}])}))
 
     async def async_step_local(self,user_input=None):
         options=[{'value':s.entity_id,'label':s.name} for s in self.hass.states.async_all('device_tracker') if eligible(s)]
@@ -86,7 +84,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(uid)
                 self._abort_if_unique_id_configured()
             await self._discard()
-            self.settings['family']=user_input.get('family',False)
+            self.settings.setdefault('family',True)
             self.client=Apple(self.hass,self.settings)
             try:
                 await self.client.open()
@@ -102,8 +100,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self._discard()
         return self.async_show_form(step_id='login',data_schema=vol.Schema({
             vol.Required('email'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
-            vol.Required('password'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-            vol.Optional('family',default=self.settings.get('family',False)):bool}),errors=errors)
+            vol.Required('password'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}),errors=errors)
 
     def _code_form(self,errors=None):
         return self.async_show_form(step_id='code',data_schema=vol.Schema({
@@ -134,6 +131,8 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not self.devices:
             await self._discard()
             return self.async_abort(reason='no_devices')
+        if self.reauth and self.settings.get('selected') and set(self.settings['selected'])<=set(self.devices):
+            return await self._finish_devices()
         return await self.async_step_devices()
 
     async def async_step_devices(self,user_input=None):
@@ -142,36 +141,37 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input:
             selected=list(user_input['selected'])
             if selected and set(selected)<=set(self.devices):
-                self.settings.update(selected=selected,interval=user_input['interval'])
+                self.settings['selected']=selected
+                self.settings.setdefault('interval',120)
                 self.original_names={key:self.devices[key].name for key in selected}
-                self.name_index=0
-                return await self.async_step_device_name()
+                return await self.async_step_device_name() if user_input.get('rename') else await self._finish_devices()
             errors['base']='invalid_sources'
         default=[key for key in self.settings.get('selected',self.devices) if key in self.devices]
         return self.async_show_form(step_id='devices',data_schema=vol.Schema({
             vol.Required('selected',default=default):vol.All(choice(options,True),vol.Length(min=1)),
-            vol.Required('interval',default=self.settings.get('interval',120)):vol.All(vol.Coerce(int),vol.Range(min=60,max=1800))}),errors=errors)
+            vol.Optional('rename',default=False):bool}),errors=errors)
 
     async def async_step_device_name(self,user_input=None):
         keys=self.settings['selected']
         names=self.settings.setdefault('device_names',{})
+        # Stable per-form labels; numbering also distinguishes identical device names.
+        labels={key:f"{index+1}. {str(self.original_names[key])[:80]}" for index,key in enumerate(keys)}
         errors={}
         if user_input is not None:
-            value=user_input['name'].strip()
-            if not value or len(value)>100:
-                errors['base']='invalid_name'
-            else:
-                names[keys[self.name_index]]=value
-                self.name_index+=1
-        if self.name_index<len(keys):
-            key=keys[self.name_index]
-            original=self.original_names[key]
-            return self.async_show_form(step_id='device_name',description_placeholders={
-                'device':original,'number':str(self.name_index+1),'total':str(len(keys))},
-                data_schema=vol.Schema({vol.Required('name',default=names.get(key,original)[:100]):str}),errors=errors)
+            proposed={key:user_input[labels[key]].strip() for key in keys}
+            if all(0<len(value)<=100 for value in proposed.values()):
+                names.update(proposed)
+                return await self._finish_devices()
+            errors['base']='invalid_name'
+        return self.async_show_form(step_id='device_name',data_schema=vol.Schema({
+            vol.Required(labels[key],default=(user_input or {}).get(labels[key],names.get(key,self.original_names[key])[:100])):str for key in keys}),errors=errors)
+
+    async def _finish_devices(self):
+        keys=self.settings['selected']
+        names=self.settings.get('device_names',{})
         # Persist only selected aliases and ordinary settings, not authentication.
         data={key:self.settings[key] for key in ('mode','storage_id','interval','family','selected','device_names') if key in self.settings}
-        data['device_names']={key:names[key] for key in keys}
+        data['device_names']={key:names[key] for key in keys if names.get(key)}
         if data['mode']=='local':
             return self.async_create_entry(title='FindMy Live – HA GPS',data=data)
         cache=runtime_clients(self.hass)

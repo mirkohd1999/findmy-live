@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – native development",
-        "description": "The native Apple web client is experimental. AirTag reports can be imported manually; no automatic fetch.",
+        "description": "Choose demo or Apple devices. After sign-in, choose the available devices you want. AirTags cannot yet be discovered automatically.",
         "data": {
           "mode": "Source"
         }
@@ -21,8 +21,7 @@
         "description": "Email and password are processed in RAM for sign-in. Session remains in RAM. Reauthenticate after a full restart. Never share credentials in issue reports.",
         "data": {
           "email": "Apple Account",
-          "password": "Password",
-          "family": "Include shared family devices"
+          "password": "Password"
         }
       },
       "code": {
@@ -37,8 +36,9 @@
         "title": "Select Apple devices",
         "data": {
           "selected": "Devices",
-          "interval": "Polling interval (seconds)"
-        }
+          "rename": "Set custom device names (optional)"
+        },
+        "description": "Choose the devices to use in Home Assistant. Available devices are preselected on initial setup."
       },
       "airtag_import": {
         "title": "Import your AirTag report",
@@ -51,7 +51,7 @@
       },
       "device_name": {
         "title": "Name your devices",
-        "description": "Device {number} of {total}: {device}. Keep the suggested name or enter your own.",
+        "description": "Change display names if desired, or keep the suggested names.",
         "data": {
           "name": "Display name"
         }

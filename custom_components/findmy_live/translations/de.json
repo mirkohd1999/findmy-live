@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – Eigenentwicklung",
-        "description": "Der eigene Apple-Webclient ist experimentell. AirTag-Berichte können manuell importiert werden; kein automatischer Abruf.",
+        "description": "Wähle Demo oder Apple-Geräte. Nach der Apple-Anmeldung wählst du die gewünschten verfügbaren Geräte. AirTags können noch nicht automatisch erkannt werden.",
         "data": {
           "mode": "Quelle"
         }
@@ -21,8 +21,7 @@
         "description": "E-Mail und Passwort werden nur für den Anmeldevorgang im RAM verarbeitet. Die Sitzung bleibt im RAM. Nach einem vollständigen Neustart erneut anmelden. Keine echten Zugangsdaten in Fehlermeldungen teilen.",
         "data": {
           "email": "Apple-Account",
-          "password": "Passwort",
-          "family": "Freigegebene Familiengeräte"
+          "password": "Passwort"
         }
       },
       "code": {
@@ -37,8 +36,9 @@
         "title": "Apple-Geräte auswählen",
         "data": {
           "selected": "Geräte",
-          "interval": "Abfrageintervall (Sekunden)"
-        }
+          "rename": "Eigene Gerätenamen vergeben (optional)"
+        },
+        "description": "Wähle die Geräte, die du in Home Assistant verwenden möchtest. Die verfügbaren Geräte sind bei der ersten Einrichtung vorausgewählt."
       },
       "airtag_import": {
         "title": "Eigenen AirTag-Bericht importieren",
@@ -51,7 +51,7 @@
       },
       "device_name": {
         "title": "Gerätenamen vergeben",
-        "description": "Gerät {number} von {total}: {device}. Du kannst den vorgeschlagenen Namen behalten oder einen eigenen Namen eingeben.",
+        "description": "Ändere die Anzeigenamen bei Bedarf. Du kannst die vorgeschlagenen Namen behalten.",
         "data": {
           "name": "Anzeigename"
         }

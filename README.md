@@ -1,6 +1,6 @@
 # FindMy Live – Native Entwicklung
 
-> **0.3.0.dev4 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
+> **0.3.0.dev5 – experimenteller Entwicklungsstand, kein Beta-Release.** Nicht auf einer bestehenden FindMy-Live-Installation installieren. Der Hauptzweig main bleibt unverändert. Kein Live-Test mit einem echten Apple-Konto, keine bestätigte Apple-Kompatibilität und kein Sicherheitsaudit.
 
 ## Aktueller Stand
 
@@ -8,7 +8,7 @@
 - Experimenteller SRP-Anmeldeablauf, vertrauenswürdiges Gerät mit sechsstelliger 2FA, Geräteabruf und Klingelanfrage.
 - Eigene GUI für Anmeldung, Geräteauswahl und Einstellungen, Deutsch/Englisch; OpenStreetMap-Panel.
 - E-Mail und Passwort nur zur Anmeldung im RAM; keine Passwort- oder Cookie-Dateien. Sitzung im RAM, erneute Anmeldung nach vollständigem HA-Neustart. Im Konfigurationseintrag bleiben eine pseudonyme SHA-256-Kennung und Geräteeinstellungen. Die Kennung ist kein Schutz gegen das Erraten bekannter E-Mail-Adressen. RAM schützt nicht gegen privilegierte Prozesse, Swap oder Speicherabbilder.
-- Demo und optional vorhandene HA-GPS-Entitäten.
+- Demo; bestehende HA-GPS-Einträge bleiben unterstützt, Neueinrichtung über den vereinfachten Assistenten entfällt.
 - Eigene lokale AirTag-Berichtsent­schlüsselung mit GUI-Import und Aktualisierung (experimentell); kein automatischer Abruf aus dem Find-My-Netzwerk. SMS-2FA, Hardware-Schlüssel und Passkeys sind noch nicht implementiert.
 - Apple-Webprotokoll ist inoffiziell. Ein erfolgreiches Ergebnis in simulierten Tests bedeutet nicht, dass die echte Anmeldung funktioniert. Keine Sicherheitsfunktionen bei Apple abschalten.
 
@@ -24,10 +24,12 @@ Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizen
 
 ## AirTag-Berichtimport (experimentell)
 
-[Importformat und Grenzen](docs/AIRTAG_REPORTS.md). Im Einrichtungsassistenten AirTag – verschlüsselter Bericht wählen, einen autorisierten Bericht importieren und später über Konfigurieren einen neueren Bericht laden. Es handelt sich nicht um eine Live-Ortung: kein automatisches Schlüssel-Exportwerkzeug, keine Apple-Netzwerk-Anmeldung für Zubehör und kein automatischer Berichtabruf. Der letzte Standort bleibt im laufenden Prozess; Home Assistants Recorder kann Standortentitäten dauerhaft protokollieren. Nach vollständigem Neustart erneut importieren. Keine Schlüssel oder Berichte in Issues hochladen.
+[Importformat und Grenzen](docs/AIRTAG_REPORTS.md). Der manuelle AirTag-Berichtimport ist im vereinfachten Startassistenten für neue Einträge nicht mehr verfügbar. Bestehende Import-Einträge können weiterhin über Konfigurieren aktualisiert werden. Es handelt sich nicht um eine Live-Ortung: kein automatisches Schlüssel-Exportwerkzeug, keine Apple-Netzwerk-Anmeldung für Zubehör und kein automatischer Berichtabruf. Der letzte Standort bleibt im laufenden Prozess; Home Assistants Recorder kann Standortentitäten dauerhaft protokollieren. Nach vollständigem Neustart erneut importieren. Keine Schlüssel oder Berichte in Issues hochladen.
 
 ## Karte und Gerätenamen
 
-Nach der Geräteauswahl kannst du für jedes ausgewählte Apple-Gerät oder jede HA-GPS-Quelle einen eigenen Anzeigenamen vergeben. Der Name erscheint auf der Karte und bei neu angelegten Geräten in Home Assistant. AirTag-Berichtimporte besitzen bereits ein Namensfeld.
+Beim Start stehen nur Demo und Apple zur Auswahl. Nach Anmeldung und gegebenenfalls 2FA werden die verfügbaren Apple-Geräte angezeigt. Alle sind bei Neueinrichtung vorausgewählt; Namen lassen sich optional gemeinsam auf einer Seite bearbeiten. Intervall (120 Sekunden) und Anzeige werden automatisch eingerichtet. Freigegebene Familiengeräte können bei Neueinrichtung in der Auswahl erscheinen. Der Name erscheint auf der Karte und bei neu angelegten Geräten in Home Assistant. AirTag-Berichtimporte besitzen bereits ein Namensfeld.
 
 Die neue Oberfläche zeigt im Kopf **Map r6**. Falls du noch ein Koordinatengitter siehst, aktualisiere das Paket, starte Home Assistant neu und lade die Seite erneut. OpenStreetMap muss im Browser erreichbar sein. Wenn Kacheln nicht geladen werden, zeigt die Karte nach spätestens 15 Sekunden einen Hinweis. Mit **Karte neu laden** kannst du es erneut versuchen. Kein anderer Kartenanbieter und keine zusätzliche Bibliothek.
+
+Die technischen Abfrageintervalle können nach der Einrichtung unter Konfigurieren geändert werden. Nach einem Neustart genügt die erneute Anmeldung, sofern alle zuvor gewählten Geräte verfügbar sind. Automatische AirTag-Erkennung ist noch nicht implementiert.

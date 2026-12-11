@@ -1,5 +1,12 @@
 # Native development
 
+## 0.3.0.dev5
+- Simplify entry setup to Demo or Apple; discover devices after login.
+- Preselect discovered devices, automatic 120-second default interval, optional names on one page.
+- Preserve existing selection during reauthentication when possible.
+- Existing manual AirTag imports and local GPS entries remain usable; no new entry creation for these modes in the simplified wizard. Automatic AirTag discovery remains unavailable.
+
+
 ## 0.3.0.dev4
 - Add per-device display names during Apple and HA GPS setup.
 - Use aliases in map markers and newly created devices.
