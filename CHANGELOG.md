@@ -1,35 +1,7 @@
-# Changelog
+# Native development
 
-## 0.2.0b5 – OpenStreetMap only
-- OpenStreetMap loads automatically without a key or provider selection.
-- Remove Google Maps integration and clear old browser-stored map preferences and keys.
-- Reuse visible map tiles across updates and provide a map reload control and load-error notices.
-- Preserve Beta 4 Apple password storage protections; live Home Assistant testing pending.
-
-
-## 0.2.0b4 – Password storage and map settings
-- Remove Apple passwords from new and migrated configuration entries, including nested account exports.
-- Resume iCloud from its local session without a saved password; reauthentication when required.
-- Add selectable map provider, Google road/satellite/hybrid and visible map-load errors.
-- Google Maps requires a restricted browser API key; real HA and Google testing outstanding.
-
-
-## 0.2.0b3 – Login diagnostics
-- Do not treat every failed Apple login as a wrong password.
-- Log only exception class and numeric HTTP/Apple error codes, including wrapped errors.
-- Distinguish rate limiting and service errors from unconfirmed authentication failures.
-
-
-## 0.2.0b2 – Apple sign-in fixes
-- Handle unsuccessful 2FA delivery and explicitly request a fresh challenge.
-- Separate verification and device-load errors; log sanitized exception classes.
-- Preserve a stable client identity and close partially initialized sessions.
-- Real Apple account verification still outstanding.
-
-
-## 0.2.0b1 – First public beta
-- Direct Apple login with code-based two-factor authentication.
-- Authorized accessory import and Find My report polling.
-- Independent sidebar map, battery sensors and supported-device sound buttons.
-- German/English config flow, HACS metadata and GitHub Actions checks.
-- No automatic migration from the 0.1 prototype. Real-account tests outstanding.
+## 0.3.0.dev1
+- Standalone foundation with no additional runtime packages.
+- Demo and optional HA GPS source.
+- Native Apple authentication, 2FA, AirTag reports and sound are not implemented.
+- No migration from previous beta; test separately.

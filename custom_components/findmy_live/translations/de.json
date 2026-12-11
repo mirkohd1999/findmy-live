@@ -2,82 +2,28 @@
   "config": {
     "step": {
       "user": {
-        "title": "Willkommen bei FindMy Live",
-        "description": "Wähle deine Standortquelle. Nur eigene oder ausdrücklich autorisierte Geräte verbinden.",
+        "title": "FindMy Live – Eigenentwicklung",
+        "description": "Die direkte Apple-Anbindung ist noch nicht implementiert. Teste den Demo-Modus oder wähle vorhandene HA-GPS-Entitäten.",
         "data": {
-          "mode": "Gerätetyp"
+          "mode": "Quelle"
         }
       },
-      "login": {
-        "title": "Apple-Account verbinden",
-        "description": "Das Apple-Passwort und der Bestätigungscode werden nicht im Konfigurationseintrag gespeichert. Die Account-Adresse und vertrauliche Sitzungsdaten bleiben lokal erhalten. Nach Ablauf der Sitzung erneut anmelden.",
+      "local": {
+        "title": "Lokale GPS-Quellen auswählen",
+        "description": "Vorhandene Standortentitäten auswählen. Es erfolgt keine Apple-Anmeldung.",
         "data": {
-          "email": "Apple Account",
-          "password": "Passwort",
-          "family": "Freigegebene Familiengeräte anzeigen"
-        }
-      },
-      "method": {
-        "title": "Bestätigungsmethode",
-        "data": {
-          "method": "Vertrauenswürdiges Gerät oder SMS"
-        }
-      },
-      "code": {
-        "title": "Zwei-Faktor-Bestätigung",
-        "description": "Gib den sechsstelligen Apple-Code ein. Falls kein Code angekommen ist, wähle Neuen Code anfordern und lasse das Codefeld leer.",
-        "data": {
-          "code": "Bestätigungscode",
-          "resend": "Neuen Code anfordern"
-        }
-      },
-      "devices": {
-        "title": "Geräte auswählen",
-        "data": {
-          "devices": "Geräte",
-          "interval": "Abfrageintervall in Sekunden (60–1800)"
-        }
-      },
-      "accessory": {
-        "title": "Eigenen AirTag importieren",
-        "description": "Füge den Inhalt einer bereits autorisiert exportierten FindMy.py-Zubehördatei ein. Diese Daten sind geheim. Apple unterstützt keinen automatischen AirTag-Import.",
-        "data": {
-          "accessory": "Zubehördatei (JSON-Inhalt)",
-          "authorized": "Ich bin zur Ortung berechtigt",
-          "another": "Weiteres Zubehör hinzufügen"
+          "selected": "GPS-Entitäten",
+          "interval": "Aktualisierungsintervall (Sekunden)"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Account und Netzwerk.",
-      "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
-      "invalid_code": "Code ungültig oder Apple nicht erreichbar.",
-      "invalid_accessory": "Zubehördatei ungültig oder Zustimmung fehlt.",
-      "invalid_auth": "Apple hat die Anmeldung abgelehnt. Verwende das normale Apple-Account-Passwort.",
-      "account_locked": "Apple hat den Account gesperrt. Prüfe deinen Account auf account.apple.com.",
-      "accept_terms": "Bitte melde dich auf icloud.com an und prüfe ausstehende Nutzungsbedingungen.",
-      "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
-      "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
-      "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
-      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
-      "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
-      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle."
+      "invalid_sources": "Bitte verfügbare GPS-Entitäten auswählen."
     },
     "abort": {
-      "already_configured": "Bereits eingerichtet",
-      "no_devices": "Keine Geräte gefunden",
-      "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
-      "reauth_successful": "Account erneut verbunden",
-      "wrong_account": "Bitte denselben Apple-Account verwenden.",
-      "invalid_auth": "Apple hat die Anmeldung abgelehnt. Verwende das normale Apple-Account-Passwort.",
-      "account_locked": "Apple hat den Account gesperrt. Prüfe deinen Account auf account.apple.com.",
-      "accept_terms": "Bitte melde dich auf icloud.com an und prüfe ausstehende Nutzungsbedingungen.",
-      "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
-      "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
-      "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
-      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
-      "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
-      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle."
+      "already_configured": "Bereits eingerichtet.",
+      "no_sources": "Keine vorhandenen GPS-Tracker verfügbar.",
+      "apple_not_implemented": "Die eigene Apple-Anmeldung ist noch nicht implementiert. Es wurden keine Zugangsdaten erfasst."
     }
   },
   "options": {
@@ -85,17 +31,12 @@
       "init": {
         "title": "Aktualisierung einstellen",
         "data": {
-          "interval": "Abfrageintervall in Sekunden (60–1800)"
+          "interval": "Aktualisierungsintervall (Sekunden)"
         }
       }
     }
   },
   "entity": {
-    "button": {
-      "ring": {
-        "name": "Klingeln lassen"
-      }
-    },
     "sensor": {
       "battery": {
         "name": "Akku"

@@ -2,82 +2,28 @@
   "config": {
     "step": {
       "user": {
-        "title": "Welcome to FindMy Live",
-        "description": "Choose your location source. Connect only your own or explicitly authorized devices.",
+        "title": "FindMy Live – native development",
+        "description": "The direct Apple client is not implemented. Test the demo or select existing HA GPS entities.",
         "data": {
-          "mode": "Device type"
+          "mode": "Source"
         }
       },
-      "login": {
-        "title": "Connect Apple account",
-        "description": "Your Apple password and verification code are not saved to the configuration entry. Account address and sensitive session data stay local. Sign in again when the session expires.",
+      "local": {
+        "title": "Choose local GPS sources",
+        "description": "Select existing device trackers. No Apple sign-in is performed.",
         "data": {
-          "email": "Apple Account",
-          "password": "Password",
-          "family": "Include family devices"
-        }
-      },
-      "method": {
-        "title": "Verification method",
-        "data": {
-          "method": "Trusted device or SMS"
-        }
-      },
-      "code": {
-        "title": "Two-factor verification",
-        "description": "Enter the six-digit Apple code. If no code arrives, select Request a new code and leave the code field empty.",
-        "data": {
-          "code": "Verification code",
-          "resend": "Request a new code"
-        }
-      },
-      "devices": {
-        "title": "Select devices",
-        "data": {
-          "devices": "Devices",
-          "interval": "Polling interval in seconds (60–1800)"
-        }
-      },
-      "accessory": {
-        "title": "Import your own AirTag",
-        "description": "Paste an already authorized FindMy.py accessory export. This information is secret. Apple does not support automatic AirTag import.",
-        "data": {
-          "accessory": "Accessory JSON contents",
-          "authorized": "I am authorized to locate this accessory",
-          "another": "Add another accessory"
+          "selected": "GPS entities",
+          "interval": "Update interval (seconds)"
         }
       }
     },
     "error": {
-      "cannot_connect": "Connection failed. Check your account and network.",
-      "unsupported_auth": "This authentication method is not supported yet.",
-      "invalid_code": "Invalid code or Apple unavailable.",
-      "invalid_accessory": "Invalid accessory export or authorization missing.",
-      "invalid_auth": "Apple rejected the sign-in. Use your normal Apple Account password.",
-      "account_locked": "Apple has locked the account. Check account.apple.com.",
-      "accept_terms": "Sign in at icloud.com and review pending terms.",
-      "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
-      "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
-      "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
-      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
-      "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
-      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs."
+      "invalid_sources": "Choose available GPS entities."
     },
     "abort": {
-      "already_configured": "Already configured",
-      "no_devices": "No devices found",
-      "unsupported_auth": "This authentication method is not supported yet.",
-      "reauth_successful": "Account reconnected",
-      "wrong_account": "Please use the same Apple account.",
-      "invalid_auth": "Apple rejected the sign-in. Use your normal Apple Account password.",
-      "account_locked": "Apple has locked the account. Check account.apple.com.",
-      "accept_terms": "Sign in at icloud.com and review pending terms.",
-      "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
-      "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
-      "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
-      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
-      "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
-      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs."
+      "already_configured": "Already configured.",
+      "no_sources": "No existing GPS trackers are available.",
+      "apple_not_implemented": "Native Apple sign-in is not implemented. No credentials were collected."
     }
   },
   "options": {
@@ -85,17 +31,12 @@
       "init": {
         "title": "Update settings",
         "data": {
-          "interval": "Polling interval in seconds (60–1800)"
+          "interval": "Update interval (seconds)"
         }
       }
     }
   },
   "entity": {
-    "button": {
-      "ring": {
-        "name": "Play sound"
-      }
-    },
     "sensor": {
       "battery": {
         "name": "Battery"
