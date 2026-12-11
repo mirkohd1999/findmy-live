@@ -20,13 +20,6 @@ Bei Apple-Fehlern nicht wiederholt anmelden. In Home Assistant unter Einstellung
 
 OpenStreetMap lädt sichtbare Kartenkacheln über das Internet. Der Anbieter erhält Anfragen zur angezeigten Region. Home Assistant und seine nativen APIs bleiben die Zielplattform. Keine zusätzliche Frontend-Bibliothek. Für die AirTag-Entschlüsselung werden etablierte kryptografische Funktionen der bereits in Home Assistant vorhandenen cryptography-Bibliothek genutzt, keine neue Apple-Client-Abhängigkeit.
 
-## Entwicklungsreferenzen
-
-Die eigene Implementierung orientiert sich an öffentlich beschriebenen Protokollabläufen, nicht an kopiertem Integrationsquellcode:
-- [RFC 5054](https://www.rfc-editor.org/rfc/rfc5054) – standardisierte SRP-Gruppe.
-- [Öffentliche Beschreibung des Apple-Webprotokolls](https://github.com/Sank6/iCloud-Keychain-for-Linux/blob/main/RESEARCH.md) – Protokollbeschreibung, kein übernommener Quellcode.
-- [Apple Find My](https://developer.apple.com/find-my/) – offizielle Zubehörprogramm-Informationen.
-
 Siehe [Entwicklungsplan und Freigabekriterien](docs/NATIVE_CLIENT.md). MIT-Lizenz.
 
 ## AirTag-Berichtimport (experimentell)
