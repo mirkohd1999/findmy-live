@@ -1,14 +1,15 @@
 {
   "domain": "findmy_live",
   "name": "FindMy Live (Native development)",
-  "version": "0.3.0.dev11",
+  "version": "0.3.0.dev12",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "dependencies": [
     "frontend",
     "http",
-    "panel_custom"
+    "panel_custom",
+    "lovelace"
   ],
   "requirements": [],
   "codeowners": [
