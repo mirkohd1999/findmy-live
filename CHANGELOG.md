@@ -1,5 +1,11 @@
 # Native development
 
+## 0.3.0.dev12
+- Register cards as Lovelace storage resources instead of general frontend scripts.
+- Load existing resources before writing; update only the FindMy Live module, never replace unrelated resources.
+- Preserve YAML resources and provide manual registration fallback; tracking setup remains independent of resource registration failures.
+
+
 ## 0.3.0.dev11
 - Add three own Lovelace cards (map, device overview, individual device) with graphical editors.
 - Register frontend module automatically; manual dashboard resource fallback documented.
