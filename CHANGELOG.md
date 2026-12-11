@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0b9 – Dashboard r8
+- Apply the new flat dashboard to the legacy beta as well.
+- Preserve existing login and polling behavior.
+- Add help, settings shortcut and coordinate display; no additional geocoding service.
+
+
 ## 0.2.0b8 – Polling interval
 - Default Apple device polling every 30 seconds; configurable from 30 to 1800 seconds.
 - Preserve existing polling preferences and clamp scheduler bounds.

@@ -4,7 +4,7 @@
 
 **Eigenständige Home-Assistant-Integration für Apple-Geräte und eigene Find-My-Zubehörgeräte.**
 
-> **0.2.0b8 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
+> **0.2.0b9 – öffentliche experimentelle Beta.** Nicht offiziell von Apple oder Home Assistant. Anmeldung, Installation und echte Ortung wurden noch nicht auf einer laufenden Home-Assistant-Installation getestet. Zuerst den Demo-Modus in einem Testsystem verwenden. Kein sicherheitskritisches System darauf aufbauen.
 
 [Releases](https://github.com/mirkohd1999/findmy-live/releases) · [Fehler melden](https://github.com/mirkohd1999/findmy-live/issues) · [Automatische Prüfungen](https://github.com/mirkohd1999/findmy-live/actions)
 
@@ -22,7 +22,7 @@
 
 1. Backup erstellen. Ein separates Testsystem wird empfohlen.
 2. In HACS unter Integrationen das Menü für benutzerdefinierte Repositories öffnen (bzw. in einer unterstützten Marketplace-Version aus Link hinzufügen).
-3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b8 auswählen, sobald das Vorabrelease verfügbar ist.
+3. https://github.com/mirkohd1999/findmy-live als Integration hinzufügen. Falls nötig die Anzeige von Beta-Versionen aktivieren und 0.2.0b9 auswählen, sobald das Vorabrelease verfügbar ist.
 4. Integration installieren, Home Assistant neu starten.
 5. Einstellungen → Geräte & Dienste → Integration hinzufügen → **FindMy Live**.
 6. Zunächst Demo wählen. Links in der Seitenleiste **FindMy Live** öffnen. Die OpenStreetMap-Straßenkarte wird automatisch geladen.
@@ -72,10 +72,14 @@ Die Beta-4-Migration entfernt Passwörter aus den aktiven Konfigurationseinträg
 
 ## Karte und Gerätenamen
 
-Nach der Geräteauswahl kannst du optional auf einer gemeinsamen Seite eigene Anzeigenamen vergeben. Die Anzeigenamen erscheinen auf der Karte und bei neu angelegten Geräten. Die neue Kartenoberfläche zeigt **Map r6** im Kopf. Aktualisiere das Paket, starte Home Assistant neu und lade den Browser erneut. Wenn OpenStreetMap nicht erreichbar ist, zeigt das Panel eine Fehlermeldung. **Karte neu laden** startet einen neuen Versuch.
+Nach der Geräteauswahl kannst du optional auf einer gemeinsamen Seite eigene Anzeigenamen vergeben. Die Anzeigenamen erscheinen auf der Karte und bei neu angelegten Geräten. Die neue Kartenoberfläche zeigt **r8** im Kopf. Aktualisiere das Paket, starte Home Assistant neu und lade den Browser erneut. Wenn OpenStreetMap nicht erreichbar ist, zeigt das Panel eine Fehlermeldung. **Karte neu laden** startet einen neuen Versuch.
 
 ## Einfacher Einrichtungsassistent (Beta 7)
 
 Demo oder Apple wählen, bei Apple anmelden, gegebenenfalls 2FA eingeben und anschließend gewünschte Geräte auswählen. Bei der Ersteinrichtung sind die verfügbaren Geräte vorausgewählt, einschließlich freigegebener Familiengeräte, soweit Apple sie meldet. Das Standardintervall beträgt 30 Sekunden; es lässt sich später unter Konfigurieren ändern. Namen sind optional auf einer gemeinsamen Seite editierbar. Bei erneuter Anmeldung bleibt die bisherige Auswahl erhalten, wenn alle ausgewählten Geräte verfügbar sind. Der Hauptzweig verwendet weiterhin die bisherigen Apple-Bibliotheken; eine automatische AirTag-Erkennung ist nicht implementiert.
 
 Bereits eingerichtete Abfrageintervalle bleiben erhalten. Unter Konfigurieren kann das Intervall auf 30–1800 Sekunden eingestellt werden. Apple kann häufige Anfragen begrenzen; bei Fehlern ein längeres Intervall wählen. Eine Abfrage garantiert keinen neuen Standort.
+
+## Dashboard r8
+
+Kompakte Oberfläche nach der Designvorlage, durchgehende Geräteleiste, große OpenStreetMap-Karte, Akkuanzeige, Standortdetails, Hilfe und Link zu den Integrationseinstellungen. Das Theme folgt Home Assistant. Die Standortdetails zeigen Koordinaten statt unbestätigter Adressen. Nach dem Update Home Assistant neu starten und Browser neu laden. Die Kopfzeile zeigt r8. Apple-Anmeldung und Standortanbieter bleiben in dieser Beta unverändert.
