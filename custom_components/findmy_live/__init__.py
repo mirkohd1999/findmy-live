@@ -10,6 +10,12 @@ from .coordinator import LiveCoordinator
 from .airtag_runtime import remove_reports
 
 async def async_setup(hass, config):
+    # Load dashboard resources even if an Apple session needs reauthentication.
+    data = hass.data.setdefault(DOMAIN,{'entries':set(),'static':False})
+    if not data['static']:
+        await hass.http.async_register_static_paths([StaticPathConfig('/findmy_live_assets',str(Path(__file__).parent/'frontend'),False)])
+        data['static']=True
+    frontend.add_extra_js_url(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     async def stop(_event):
         hass.data.pop('findmy_live_imported_reports',None)
         for storage_id in list(runtime_clients(hass)):
