@@ -1,5 +1,12 @@
 # Native development
 
+## 0.3.0.dev11
+- Add three own Lovelace cards (map, device overview, individual device) with graphical editors.
+- Register frontend module automatically; manual dashboard resource fallback documented.
+- Use existing HA states and services without extra Apple polling or dependencies.
+- Live Home Assistant card-picker and browser validation pending.
+
+
 ## 0.3.0.dev10
 - Match the flat dashboard design: continuous device sidebar, full-width map, compact controls and detail footer.
 - Add working help dialog and link to integration settings; show actual coordinates rather than guessed addresses.
