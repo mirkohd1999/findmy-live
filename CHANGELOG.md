@@ -1,3 +1,6 @@
+## 0.3.0.dev19
+- Select multiple devices when creating a radius; each receives an independent binary sensor with the same center and radius. Existing sensors remain individually editable with stable IDs.
+
 ## 0.3.0.dev18
 - Radius sensor management available directly in each account's settings gear, including creation, editing and removal. Existing sensors retain their entity IDs.
 - Retain the optional separate Radius-Sensoren entry.
