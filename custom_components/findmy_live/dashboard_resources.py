@@ -1,35 +1,37 @@
-"""Register only our own Lovelace resource without modifying other resources."""
+"""Install FindMy Live cards without overwriting existing dashboard resources."""
+import asyncio
 import logging
 from urllib.parse import urlsplit
 
 _LOGGER = logging.getLogger(__name__)
 CARD_PATH = "/findmy_live_assets/cards.js"
+LOCK_KEY = "findmy_live_card_registration_lock"
+FALLBACK_KEY = "findmy_live_card_fallback_url"
 
 
 def is_own_resource(item):
     url = item.get("url")
     if not isinstance(url, str):
         return False
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return False
     return not parsed.scheme and not parsed.netloc and parsed.path == CARD_PATH
 
 
 async def register_resource(collection, url):
-    """Load storage before writing, and never replace the resource collection."""
+    """Load existing storage first; create or update only our own module."""
     if not callable(getattr(collection, "async_create_item", None)):
         return False
-    # Some Core versions lazily load resources. A write before load can erase
-    # unrelated resources. Fail closed if the collection API is not known.
     if not hasattr(collection, "loaded"):
         return False
     if not collection.loaded:
         await collection.async_get_info()
     if not collection.loaded:
         return False
-    items = list(collection.async_items())
-    own = [item for item in items if is_own_resource(item)]
+    own = [item for item in collection.async_items() if is_own_resource(item)]
     if own:
-        # Keep user-managed duplicates untouched; one resource is sufficient.
         if any(item.get("url") == url and item.get("type") == "module" for item in own):
             return True
         item = own[0]
@@ -41,15 +43,43 @@ async def register_resource(collection, url):
     return True
 
 
+def _fallback(hass, url):
+    """For YAML or unsupported storage, load a delayed frontend module."""
+    from homeassistant.components import frontend
+    loader = url.replace("/cards.js", "/cards-loader.js")
+    previous = hass.data.get(FALLBACK_KEY)
+    if previous != loader:
+        frontend.add_extra_js_url(hass, loader)
+        if previous:
+            frontend.remove_extra_js_url(hass, previous)
+        hass.data[FALLBACK_KEY] = loader
+
+
 async def async_register_cards(hass, url):
-    try:
-        from homeassistant.components.lovelace import LOVELACE_DATA
-        data = hass.data.get(LOVELACE_DATA)
-        if data is None or getattr(data, "resource_mode", None) != "storage":
-            _LOGGER.info("FindMy Live: add dashboard resource manually: %s", url)
-            return
-        if not await register_resource(data.resources, url):
-            _LOGGER.warning("FindMy Live: automatic dashboard registration unavailable; add %s manually", url)
-    except Exception as exc:
-        # Resource setup must never prevent device tracking from starting.
-        _LOGGER.warning("FindMy Live: dashboard registration failed (%s); add %s manually", type(exc).__name__, url)
+    """Safe to call on startup, entry setup and reload."""
+    lock = hass.data.setdefault(LOCK_KEY, asyncio.Lock())
+    async with lock:
+        try:
+            from homeassistant.components.lovelace import LOVELACE_DATA
+            data = hass.data.get(LOVELACE_DATA)
+            if data is not None and getattr(data, "resource_mode", None) == "storage":
+                if await register_resource(data.resources, url):
+                    previous = hass.data.pop(FALLBACK_KEY, None)
+                    if previous:
+                        from homeassistant.components import frontend
+                        frontend.remove_extra_js_url(hass, previous)
+                    return True
+            elif data is not None:
+                # A user may already have declared the resource in YAML.
+                if any(is_own_resource(item) and item.get("type") == "module"
+                       for item in data.resources.async_items()):
+                    return True
+        except Exception as exc:
+            _LOGGER.warning("FindMy Live: dashboard storage registration failed (%s)", type(exc).__name__)
+        try:
+            _fallback(hass, url)
+            return True
+        except Exception as exc:
+            _LOGGER.warning("FindMy Live: automatic card loading unavailable (%s); resource: %s",
+                            type(exc).__name__, url)
+            return False
