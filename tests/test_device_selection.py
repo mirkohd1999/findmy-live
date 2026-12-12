@@ -20,3 +20,17 @@ class SelectionTests(unittest.TestCase):
                 m.add_devices({'selected':['phone']},{},request,{'phone':1,'mac':1})
     def test_list_only_additions(self):
         self.assertEqual(m.available_additions({'selected':['a']},{'added_devices':['b']},{'a':1,'b':2,'c':3}),{'c':3})
+
+    def test_inventory_contains_only_metadata(self):
+        from types import SimpleNamespace
+        point=SimpleNamespace(name='iPad',kind='iPad Pro',latitude=52.0,password='private',session='secret')
+        self.assertEqual(m.device_inventory({'ipad':point}),{'ipad':{'name':'iPad','kind':'iPad Pro'}})
+
+    def test_offline_add_preserves_settings(self):
+        data={'selected':['phone'],'device_inventory':{'phone':{'name':'Phone'},'ipad':{'name':'iPad'}}}
+        options={'interval':30,'added_devices':['watch']}
+        inventory=m.saved_inventory(data,options)
+        self.assertEqual(list(m.available_inventory(data,options,inventory)),['ipad'])
+        result=m.add_devices(data,options,['ipad'],inventory)
+        self.assertEqual(m.selected_devices(data,result),['phone','watch','ipad'])
+        self.assertEqual(result['interval'],30)
