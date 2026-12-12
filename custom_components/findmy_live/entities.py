@@ -10,7 +10,7 @@ class LiveEntity(CoordinatorEntity):
         self.key = key
         self._attr_unique_id = f'{coordinator.entry.entry_id}:{key}:{suffix}'
         self.identity = f'{coordinator.entry.entry_id}:{key}'
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN,self.identity)}, name=self.point.name, manufacturer='Apple' if self.point.kind != 'Demo' else 'FindMy Live', model=self.point.kind)
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN,self.identity)}, name=self.point.name, manufacturer='Apple' if not self.point.kind.startswith('Demo') else 'FindMy Live', model=self.point.kind)
 
     @property
     def point(self):
