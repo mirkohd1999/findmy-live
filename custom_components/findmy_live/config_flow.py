@@ -240,7 +240,7 @@ class FindMyOptions(config_entries.OptionsFlow):
         else:
             menu=['interval']
         menu.append('geofences')
-        labels={ 'interval':'Standort-Abfrageintervall', 'geofences':'Radius-Sensoren verwalten', 'add_devices':'Weitere Geräte hinzufügen', 'import_airtag':'AirTag-Bericht importieren', 'airtag_update':'AirTag-Bericht aktualisieren' }
+        labels={ 'interval':'GPS- und Akku-Abfrageintervalle', 'geofences':'Radius-Sensoren verwalten', 'add_devices':'Weitere Geräte hinzufügen', 'import_airtag':'AirTag-Bericht importieren', 'airtag_update':'AirTag-Bericht aktualisieren' }
         return self.async_show_menu(step_id='init',menu_options={key:labels[key] for key in menu})
 
     async def async_step_geofences(self,user_input=None):
@@ -309,10 +309,23 @@ class FindMyOptions(config_entries.OptionsFlow):
         return self.async_show_form(step_id='geofence_edit',data_schema=vol.Schema(fields),errors=errors)
 
     async def async_step_interval(self,user_input=None):
+        """Configure independent GPS and battery publication intervals."""
+        entry = self.config_entry
         if user_input is not None:
-            return self.async_create_entry(title='',data={**self.config_entry.options,'interval':user_input['Abfrageintervall (Sekunden)']})
-        return self.async_show_form(step_id='interval',data_schema=vol.Schema({
-            vol.Required('Abfrageintervall (Sekunden)',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
+            return self.async_create_entry(title='', data={
+                **entry.options,
+                'gps_interval': user_input['GPS-Abfrageintervall (Sekunden)'],
+                'battery_interval': user_input['Akku-Abfrageintervall (Sekunden)'],
+            })
+        previous = entry.options.get('interval', entry.data.get('interval', 30))
+        return self.async_show_form(step_id='interval', data_schema=vol.Schema({
+            vol.Required('GPS-Abfrageintervall (Sekunden)',
+                         default=entry.options.get('gps_interval', previous)):
+                vol.All(vol.Coerce(int), vol.Range(min=30, max=7200)),
+            vol.Required('Akku-Abfrageintervall (Sekunden)',
+                         default=entry.options.get('battery_interval', previous)):
+                vol.All(vol.Coerce(int), vol.Range(min=30, max=7200)),
+        }))
 
     async def async_step_add_devices(self,user_input=None):
         entry=self.config_entry
