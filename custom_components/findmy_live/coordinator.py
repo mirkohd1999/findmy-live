@@ -1,5 +1,6 @@
 """One serialized refresh per account, retaining last known positions."""
 from datetime import timedelta
+from time import monotonic
 from dataclasses import replace
 import logging
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
@@ -12,8 +13,16 @@ class LiveCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, client):
         self.client, self.entry = client, entry
         self.selected = set(selected_devices(entry.data,entry.options))
+        self._last_gps = None
+        self._last_battery = None
         super().__init__(hass, logging.getLogger(__name__), name='FindMy Live',
-                         config_entry=entry, update_interval=timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30))))))
+                         config_entry=entry, update_interval=timedelta(seconds=min(self.intervals())))
+
+    def intervals(self):
+        """Use the old interval as the default for existing installations."""
+        old = self.entry.options.get('interval', self.entry.data.get('interval', 30))
+        return tuple(max(30, min(7200, int(self.entry.options.get(key, old))))
+                     for key in ('gps_interval', 'battery_interval'))
 
     async def _async_update_data(self):
         try:
@@ -26,11 +35,26 @@ class LiveCoordinator(DataUpdateCoordinator):
             incoming = {k:v for k,v in incoming.items() if k in self.selected}
         incoming.update(visible_tags(self.entry.options.get('imported_airtags',{}), reports(self.hass,self.entry.entry_id)))
         result = dict(self.data or {})
+        now = monotonic()
+        gps_interval, battery_interval = self.intervals()
+        gps_due = self._last_gps is None or now - self._last_gps >= gps_interval
+        battery_due = self._last_battery is None or now - self._last_battery >= battery_interval
+        if gps_due:
+            self._last_gps = now
+        if battery_due:
+            self._last_battery = now
         names = self.entry.options.get('device_names', self.entry.data.get('device_names', {}))
         for k, point in incoming.items():
             if names.get(k):
                 point = replace(point, name=names[k])
             previous = result.get(k)
+            if previous is not None:
+                if not gps_due:
+                    point = replace(point, latitude=previous.latitude,
+                                    longitude=previous.longitude,
+                                    accuracy=previous.accuracy, observed=previous.observed)
+                if not battery_due:
+                    point = replace(point, battery=previous.battery)
             if previous and previous.latitude is not None and (point.latitude is None or (previous.observed and (not point.observed or point.observed < previous.observed))):
                 point = replace(point, latitude=previous.latitude,longitude=previous.longitude, accuracy=previous.accuracy, observed=previous.observed)
             result[k] = point
