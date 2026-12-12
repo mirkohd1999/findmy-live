@@ -27,6 +27,9 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass,entry):
     # Retry registration on install/reload, even when Apple needs reauth.
     await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
+    if entry.data.get('mode') == 'geofences':
+        await hass.config_entries.async_forward_entry_setups(entry, ['binary_sensor'])
+        return True
     if entry.data.get('mode') not in ('local','demo','apple','airtag_import'):
         raise ConfigEntryNotReady('Use a clean test installation for the native development branch')
     apple=entry.data['mode'] in ('apple','airtag_import')
@@ -69,6 +72,8 @@ async def async_setup_entry(hass,entry):
     return True
 
 async def async_unload_entry(hass,entry):
+    if entry.data.get('mode') == 'geofences':
+        return await hass.config_entries.async_unload_platforms(entry, ['binary_sensor'])
     if not await hass.config_entries.async_unload_platforms(entry,PLATFORMS):
         return False
     if entry.data['mode'] not in ('apple','airtag_import'):
