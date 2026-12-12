@@ -1,3 +1,8 @@
+## 0.3.0.dev17
+- Separate Radius-Sensoren configuration entry, created through Add integration / Add entry → FindMy Live → Radius-Sensoren.
+- Create sensors across existing FindMy Live accounts or Demo without a new Apple login. Read existing Home Assistant tracker states every 30 seconds; no additional Apple requests.
+- Existing radius sensors remain editable in their original account entry to preserve entity IDs and automations. No automatic migration or deletion.
+
 ## 0.3.0.dev16
 - Configure multiple geofence binary sensors through the integration options: device, map center and radius (1–100,000 m).
 - On inside, off outside; missing/stale positions or failed updates are unavailable. Freshness limit is the greater of 15 minutes or twice the polling interval.
