@@ -1,5 +1,5 @@
 // FindMy Live dashboard cards. Reuse our own map panel; no additional libraries.
-import './panel-r8.js?v=0.3.0.dev12';
+import './panel-r8.js?v=0.3.0.dev15';
 
 const Panel=customElements.get('findmy-live-panel-r8');
 const texts={
