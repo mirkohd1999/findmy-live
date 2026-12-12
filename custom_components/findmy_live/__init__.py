@@ -1,5 +1,6 @@
 """Independent HA integration; registers our own sidebar component."""
 from pathlib import Path
+from datetime import timedelta
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.exceptions import ConfigEntryNotReady, ConfigEntryAuthFailed
@@ -9,6 +10,7 @@ from .providers import provider, runtime_clients, remove_client, AuthRequired
 from .coordinator import LiveCoordinator
 from .airtag_runtime import remove_reports
 from .dashboard_resources import async_register_cards
+from .device_selection import selected_devices
 
 async def async_setup(hass, config):
     # Load dashboard resources even if an Apple session needs reauthentication.
@@ -69,7 +71,19 @@ async def async_setup_entry(hass,entry):
         if not apple:
             await client.close()
         raise
+    entry.async_on_unload(entry.add_update_listener(_options_updated))
     return True
+
+async def _options_updated(hass,entry):
+    coordinator = entry.runtime_data
+    before = coordinator.selected
+    selected = set(selected_devices(entry.data,entry.options))
+    coordinator.selected = selected
+    coordinator.update_interval = timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30)))))
+    # Only genuinely new location sources need an immediate refresh.
+    imported = set(entry.options.get('imported_airtags',{}))
+    if before != selected or imported - set(coordinator.data or {}):
+        await coordinator.async_request_refresh()
 
 async def async_unload_entry(hass,entry):
     if entry.data.get('mode') == 'geofences':
