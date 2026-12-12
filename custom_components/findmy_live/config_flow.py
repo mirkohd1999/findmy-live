@@ -228,7 +228,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry):
         return FindMyOptions()
 
-class FindMyOptions(config_entries.OptionsFlowWithReload):
+class FindMyOptions(config_entries.OptionsFlow):
     async def async_step_init(self,user_input=None):
         mode=self.config_entry.data['mode']
         if mode=='geofences':
