@@ -68,3 +68,7 @@ Die Integration registriert das JavaScript-Modul beim Start als Lovelace-Ressour
 
 ## Karten fehlen? (dev12)
 Einstellungen → Dashboards → ⋮ → Ressourcen. Dort muss `/findmy_live_assets/cards.js?v=0.3.0.dev12` als JavaScript-Modul stehen. Wenn nicht, manuell hinzufügen. Bestehende FindMy-Live-Ressource aktualisieren, nicht doppelt hinzufügen. Andere Ressourcen nicht verändern. Danach Browser/App vollständig neu laden. Bei 404 bitte den installierten Zweig und die Version prüfen. Das Hauptrepository main enthält diese Karten nicht.
+
+## Geräte ohne erneute Anmeldung hinzufügen (dev13)
+
+Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → Weitere Geräte hinzufügen. Eine gültige RAM-Sitzung wird wiederverwendet. Falls Apple nicht erreichbar ist oder die Sitzung fehlt, können bereits erkannte Geräte aus der gespeicherten Geräteliste ausgewählt werden. Diese Liste enthält nur Geräte-IDs, Namen und Gerätetypen, keine Apple-Zugangsdaten, Sitzungen oder Koordinaten. Bei bestehenden Installationen wird die Liste bei der nächsten erfolgreichen Anmeldung bzw. beim Speichern weiterer Geräte befüllt. Nach einem vollständigen HA-Neustart oder bei abgelaufener Sitzung ist für aktuelle Apple-Standorte weiterhin eine erneute Anmeldung erforderlich. Noch nie erkannte Geräte benötigen einen erfolgreichen Apple-Abruf. Die bestehende Auswahl und das Abfrageintervall bleiben erhalten.
