@@ -93,11 +93,42 @@
   "options": {
     "step": {
       "init": {
+        "title": "FindMy Live konfigurieren",
+        "menu_options": {
+          "interval": "Standort-Abfrageintervall",
+          "geofences": "Radius-Sensoren verwalten"
+        }
+      },
+      "interval": {
         "title": "Aktualisierung einstellen",
         "data": {
-          "interval": "Abfrageintervall in Sekunden (60–1800)"
+          "interval": "Abfrageintervall in Sekunden (30–1800)"
+        }
+      },
+      "geofences": {
+        "title": "Radius-Sensoren",
+        "description": "Wähle + zum Hinzufügen oder einen vorhandenen Sensor zum Bearbeiten.",
+        "data": {
+          "target": "Radius-Sensor (+ = neu)"
+        }
+      },
+      "geofence_edit": {
+        "title": "Radius-Sensor einstellen",
+        "description": "Wähle den Mittelpunkt auf der Karte. Der Sensor ist innerhalb des Radius ein und außerhalb aus. Fehlende oder zu alte Standortberichte ergeben Nicht verfügbar. Der Abstand wird anhand der gemeldeten Position berechnet.",
+        "data": {
+          "name": "Sensorname",
+          "device": "Gerät",
+          "location": "Mittelpunkt auf der Karte",
+          "radius": "Radius in Metern",
+          "remove": "Diesen Sensor löschen"
         }
       }
+    },
+    "error": {
+      "invalid_fence": "Bitte einen gültigen Namen, ein Gerät, einen Mittelpunkt und Radius von 1–100.000 m angeben."
+    },
+    "abort": {
+      "no_fence_devices": "Keine eingebundenen FindMy-Live-Geräte verfügbar. Richte zuerst ein Apple-Konto oder die Demo ein."
     }
   },
   "entity": {
