@@ -1,4 +1,5 @@
-"""One HA binary sensor per configured device/radius pair."""
+"""Live radius sensors: options updates never reload the Apple connection."""
+import asyncio
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -13,19 +14,53 @@ from .geofence import evaluate
 SCAN_INTERVAL = timedelta(seconds=30)
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    fences = entry.options.get('geofences', {})
     prefix = f'{entry.entry_id}:radius:'
     registry = er.async_get(hass)
-    # Delete only obsolete sensors explicitly removed from this entry.
-    for registered in er.async_entries_for_config_entry(registry,entry.entry_id):
-        if (registered.domain == 'binary_sensor' and registered.platform == DOMAIN
-                and registered.unique_id.startswith(prefix)
-                and registered.unique_id[len(prefix):] not in fences):
-            registry.async_remove(registered.entity_id)
-    if entry.data['mode']=='geofences':
-        async_add_entities([IndependentRadiusSensor(hass,entry,key,fence) for key,fence in fences.items()], True)
-    else:
-        async_add_entities([RadiusSensor(entry.runtime_data,key,fence) for key,fence in fences.items()])
+    active = {}
+    lock = asyncio.Lock()
+
+    async def sync(_hass, updated_entry):
+        async with lock:
+            fences = updated_entry.options.get('geofences', {})
+            # Remove only sensors deleted in this settings entry.
+            for key in list(active):
+                if key not in fences:
+                    sensor = active.pop(key)
+                    if sensor.hass is not None and sensor.entity_id is not None:
+                        await sensor.async_remove(force_remove=True)
+            for registered in er.async_entries_for_config_entry(registry,entry.entry_id):
+                if (registered.domain == 'binary_sensor' and registered.platform == DOMAIN
+                        and registered.unique_id.startswith(prefix)
+                        and registered.unique_id[len(prefix):] not in fences):
+                    registry.async_remove(registered.entity_id)
+            additions = []
+            for key,fence in fences.items():
+                sensor = active.get(key)
+                if sensor is None:
+                    sensor = (IndependentRadiusSensor(hass,entry,key,fence) if entry.data['mode']=='geofences'
+                              else RadiusSensor(entry.runtime_data,key,fence))
+                    active[key] = sensor
+                    additions.append(sensor)
+                elif sensor.fence != fence:
+                    sensor.fence = dict(fence)
+                    sensor._attr_name = fence['name']
+                    if sensor.hass is not None and sensor.entity_id is not None:
+                        # Keep entity ID/unique ID stable when changing the radius.
+                        if isinstance(sensor, RadiusSensor):
+                            tracker_id = registry.async_get_entity_id('device_tracker', DOMAIN,
+                                f"{entry.entry_id}:{fence['device']}:location")
+                            tracker = registry.async_get(tracker_id) if tracker_id else None
+                            registered_sensor = registry.async_get(sensor.entity_id)
+                            if tracker and registered_sensor and tracker.device_id != registered_sensor.device_id:
+                                registry.async_update_entity(sensor.entity_id, device_id=tracker.device_id)
+                        else:
+                            await sensor.async_update()
+                        sensor.async_write_ha_state()
+            if additions:
+                async_add_entities(additions, entry.data['mode']=='geofences')
+
+    await sync(hass,entry)
+    entry.async_on_unload(entry.add_update_listener(sync))
 
 class RadiusSensor(CoordinatorEntity, BinarySensorEntity):
     _attr_has_entity_name = True
