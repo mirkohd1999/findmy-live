@@ -71,7 +71,7 @@ async def _options_updated(hass, entry):
     # Radius settings are synchronized by the binary sensor platform itself.
     # Changing the interval must not disconnect the active Apple client.
     coordinator = entry.runtime_data
-    coordinator.update_interval = timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30)))))
+    coordinator.update_interval = timedelta(seconds=min(coordinator.intervals()))
 
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
