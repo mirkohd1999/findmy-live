@@ -99,7 +99,7 @@
       "interval": {
         "title": "Aktualisierung einstellen",
         "data": {
-          "interval": "Aktualisierungsintervall (Sekunden)"
+          "Abfrageintervall (Sekunden)": "Abfrageintervall (30–1800 Sekunden)"
         }
       },
       "add_devices": {
@@ -127,22 +127,21 @@
         }
       },
       "geofences": {
-        "title": "Radius-Sensoren",
-        "description": "Wähle + zum Hinzufügen oder einen vorhandenen Sensor zum Bearbeiten.",
+        "title": "Radius-Sensoren verwalten",
+        "description": "Erstelle einen Radius-Sensor oder bearbeite einen vorhandenen.",
         "data": {
-          "target": "Radius-Sensor (+ = neu)"
+          "Auswahl": "Aktion auswählen"
         }
       },
       "geofence_edit": {
         "title": "Radius-Sensor einstellen",
-        "description": "Wähle einen Mittelpunkt und Radius. Beim Erstellen kannst du mehrere Geräte auswählen. Für jedes Gerät entsteht ein eigener Ein/Aus-Sensor. Fehlende oder zu alte Standorte ergeben Nicht verfügbar.",
+        "description": "Verschiebe den Mittelpunkt oder ändere den Radius direkt auf der Karte. Wähle die Geräte. Jedes Gerät erhält einen eigenen Ein/Aus-Sensor.",
         "data": {
-          "name": "Sensorname",
-          "device": "Gerät",
-          "location": "Mittelpunkt auf der Karte",
-          "radius": "Radius in Metern",
-          "remove": "Diesen Sensor löschen",
-          "devices": "Geräte (Mehrfachauswahl)"
+          "Sensorname": "Sensorname",
+          "Standort und Radius": "Standort und Radius",
+          "Gerät": "Gerät",
+          "Geräte": "Geräte (Mehrfachauswahl)",
+          "Sensor löschen": "Diesen Sensor löschen"
         }
       }
     },
