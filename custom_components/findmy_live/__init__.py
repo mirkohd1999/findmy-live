@@ -79,7 +79,7 @@ async def _options_updated(hass,entry):
     before = coordinator.selected
     selected = set(selected_devices(entry.data,entry.options))
     coordinator.selected = selected
-    coordinator.update_interval = timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30)))))
+    coordinator.update_interval = timedelta(seconds=min(coordinator.intervals()))
     # Only genuinely new location sources need an immediate refresh.
     imported = set(entry.options.get('imported_airtags',{}))
     if before != selected or imported - set(coordinator.data or {}):
