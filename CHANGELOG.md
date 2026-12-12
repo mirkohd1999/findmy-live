@@ -1,3 +1,7 @@
+## 0.3.0.dev18
+- Radius sensor management available directly in each account's settings gear, including creation, editing and removal. Existing sensors retain their entity IDs.
+- Retain the optional separate Radius-Sensoren entry.
+
 ## 0.3.0.dev17
 - Separate Radius-Sensoren configuration entry, created through Add integration / Add entry → FindMy Live → Radius-Sensoren.
 - Create sensors across existing FindMy Live accounts or Demo without a new Apple login. Read existing Home Assistant tracker states every 30 seconds; no additional Apple requests.
