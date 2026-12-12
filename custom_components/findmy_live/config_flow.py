@@ -239,9 +239,7 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
             menu=['add_devices','import_airtag','interval']
         else:
             menu=['interval']
-        # Do not silently migrate or delete legacy sensors and break automations.
-        if self.config_entry.options.get('geofences'):
-            menu.append('geofences')
+        menu.append('geofences')
         return self.async_show_menu(step_id='init',menu_options=menu)
 
     async def async_step_geofences(self,user_input=None):
@@ -249,10 +247,10 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         fences=entry.options.get('geofences',{})
         if user_input is not None:
             action=user_input['target']
-            if (action=='new' and entry.data['mode']=='geofences') or action in fences:
+            if action=='new' or action in fences:
                 self.fence_id=uuid4().hex if action=='new' else action
                 return await self.async_step_geofence_edit()
-        choices=([{'value':'new','label':'+'}] if entry.data['mode']=='geofences' else [])+[
+        choices=[{'value':'new','label':'+'}]+[
             {'value':key,'label':f"{fence['name']} · {fence.get('device_name','')}"} for key,fence in fences.items()]
         if not choices:
             return self.async_abort(reason='no_fence_devices')
