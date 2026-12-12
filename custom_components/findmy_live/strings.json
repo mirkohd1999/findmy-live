@@ -135,13 +135,14 @@
       },
       "geofence_edit": {
         "title": "Configure radius sensor",
-        "description": "Select the center on the map. The sensor is on inside the radius and off outside. Missing or stale locations are unavailable. Distance uses the reported position.",
+        "description": "Choose a center and radius. Select multiple devices when creating sensors. Each device gets its own on/off sensor. Missing or stale locations are unavailable.",
         "data": {
           "name": "Sensor name",
           "device": "Device",
           "location": "Center on map",
           "radius": "Radius in meters",
-          "remove": "Delete this sensor"
+          "remove": "Delete this sensor",
+          "devices": "Devices (multiple selection)"
         }
       }
     },
