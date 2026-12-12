@@ -116,6 +116,13 @@
           "report": "Verschlüsselter Bericht mit Schlüssel (JSON)",
           "authorized": "Ich bin zur Ortung berechtigt"
         }
+      },
+      "add_cached_devices": {
+        "title": "Bekannte Geräte hinzufügen",
+        "description": "Die Apple-Verbindung ist momentan nicht verfügbar. Du kannst bereits erkannte Geräte aus der gespeicherten Liste auswählen. Neue Standorte werden erst nach Wiederherstellung der Apple-Verbindung angezeigt.",
+        "data": {
+          "devices": "Weitere Geräte"
+        }
       }
     },
     "error": {
@@ -129,7 +136,8 @@
       "all_devices_selected": "Alle verfügbaren Geräte sind bereits zur automatischen Einrichtung ausgewählt.",
       "reconnect_required": "Bitte zuerst den Apple-Account erneut verbinden.",
       "discovery_failed": "Geräte konnten nicht geladen werden. Prüfe die Apple-Verbindung.",
-      "no_new_devices": "Apple meldet derzeit keine weiteren verfügbaren Geräte."
+      "no_new_devices": "Apple meldet derzeit keine weiteren verfügbaren Geräte.",
+      "no_cached_devices": "Keine weiteren bekannten Geräte gespeichert. Verbinde den Apple-Account erneut, um weitere Geräte zu erkennen."
     }
   },
   "entity": {
