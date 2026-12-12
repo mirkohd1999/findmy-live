@@ -11,6 +11,7 @@ from .airtag_report import import_export, ReportError
 from .apple_web import AppleError
 from .device_selection import add_devices, device_inventory, saved_inventory, available_inventory, selected_devices
 from .airtag_runtime import reports
+from .geofence import valid_location, valid_number
 
 _LOGGER=logging.getLogger(__name__)
 
@@ -224,11 +225,68 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 class FindMyOptions(config_entries.OptionsFlowWithReload):
     async def async_step_init(self,user_input=None):
-        if self.config_entry.data['mode']=='airtag_import':
-            return await self.async_step_airtag_update(user_input)
-        if self.config_entry.data['mode']=='apple':
-            return self.async_show_menu(step_id='init',menu_options=['add_devices','import_airtag','interval'])
-        return await self.async_step_interval(user_input)
+        mode=self.config_entry.data['mode']
+        if mode=='airtag_import':
+            menu=['airtag_update','geofences']
+        elif mode=='apple':
+            menu=['add_devices','import_airtag','geofences','interval']
+        else:
+            menu=['geofences','interval']
+        return self.async_show_menu(step_id='init',menu_options=menu)
+
+    async def async_step_geofences(self,user_input=None):
+        entry=self.config_entry
+        fences=entry.options.get('geofences',{})
+        if user_input is not None:
+            action=user_input['target']
+            if action=='new' or action in fences:
+                self.fence_id=uuid4().hex if action=='new' else action
+                return await self.async_step_geofence_edit()
+        choices=[{'value':'new','label':'+'}]+[
+            {'value':key,'label':f"{fence['name']} · {fence.get('device_name','')}"} for key,fence in fences.items()]
+        return self.async_show_form(step_id='geofences',data_schema=vol.Schema({
+            vol.Required('target',default='new'):choice(choices)}))
+
+    async def async_step_geofence_edit(self,user_input=None):
+        entry=self.config_entry
+        fences=dict(entry.options.get('geofences',{}))
+        old=fences.get(self.fence_id,{})
+        coordinator=getattr(entry,'runtime_data',None)
+        points=getattr(coordinator,'data',None) or {}
+        devices={key:p.name for key,p in points.items()}
+        # Permit editing a configured fence even when its device is temporarily absent.
+        if old.get('device'):
+            devices.setdefault(old['device'],old.get('device_name',old['device']))
+        if not devices:
+            return self.async_abort(reason='no_fence_devices')
+        errors={}
+        if user_input is not None:
+            if user_input.get('remove') and self.fence_id in fences:
+                fences.pop(self.fence_id)
+                return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
+            name=user_input['name'].strip()
+            device=user_input['device']
+            location=user_input['location']
+            radius=user_input['radius']
+            if not name or len(name)>100 or device not in devices or not valid_location(location) or not valid_number(radius,1,100000):
+                errors['base']='invalid_fence'
+            else:
+                fences[self.fence_id]={'name':name,'device':device,'device_name':devices[device],
+                    'latitude':location['latitude'],'longitude':location['longitude'],'radius':radius}
+                return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
+        first=next(iter(devices))
+        center={'latitude':old.get('latitude',self.hass.config.latitude),
+                'longitude':old.get('longitude',self.hass.config.longitude)}
+        fields={
+            vol.Required('name',default=old.get('name','Radius')):str,
+            vol.Required('device',default=old.get('device',first)):choice([
+                {'value':key,'label':name} for key,name in devices.items()]),
+            vol.Required('location',default=center):selector.LocationSelector(selector.LocationSelectorConfig(radius=False)),
+            vol.Required('radius',default=old.get('radius',200)):selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1,max=100000,step=1,unit_of_measurement='m',mode=selector.NumberSelectorMode.BOX))}
+        if old:
+            fields[vol.Optional('remove',default=False)]=bool
+        return self.async_show_form(step_id='geofence_edit',data_schema=vol.Schema(fields),errors=errors)
 
     async def async_step_interval(self,user_input=None):
         if user_input is not None:
@@ -335,7 +393,7 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
                         else:
                             runtime_clients(self.hass)[data['storage_id']]=ImportedAirTag(point)
                         # No report or key is returned in options data.
-                        return self.async_create_entry(title='',data={})
+                        return self.async_create_entry(title='',data=dict(self.config_entry.options))
         return self.async_show_form(step_id='airtag_update',data_schema=vol.Schema({
             vol.Required('report'):selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
             vol.Required('authorized',default=False):bool}),errors=errors)
