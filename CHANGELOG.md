@@ -1,3 +1,8 @@
+## 0.2.0b12
+- Explicit German settings menu labels and readable field names, even with cached translations.
+- Native location selector displays and edits the radius on the map; multi-device creation retained.
+- Include all three dashboard cards and automatic resource registration in legacy beta. No Apple authentication changes.
+
 ## 0.2.0b11
 - Select multiple devices for a radius and create separate on/off sensors; edit existing sensors individually.
 
