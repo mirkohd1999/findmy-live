@@ -135,13 +135,14 @@
       },
       "geofence_edit": {
         "title": "Radius-Sensor einstellen",
-        "description": "Wähle den Mittelpunkt auf der Karte. Der Sensor ist innerhalb des Radius ein und außerhalb aus. Fehlende oder zu alte Standortberichte ergeben Nicht verfügbar. Der Abstand wird anhand der gemeldeten Position berechnet.",
+        "description": "Wähle einen Mittelpunkt und Radius. Beim Erstellen kannst du mehrere Geräte auswählen. Für jedes Gerät entsteht ein eigener Ein/Aus-Sensor. Fehlende oder zu alte Standorte ergeben Nicht verfügbar.",
         "data": {
           "name": "Sensorname",
           "device": "Gerät",
           "location": "Mittelpunkt auf der Karte",
           "radius": "Radius in Metern",
-          "remove": "Diesen Sensor löschen"
+          "remove": "Diesen Sensor löschen",
+          "devices": "Geräte (Mehrfachauswahl)"
         }
       }
     },
