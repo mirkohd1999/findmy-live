@@ -8,11 +8,18 @@ from .const import DOMAIN, PLATFORMS, VERSION
 from .providers import provider, AuthRequired
 from .coordinator import LiveCoordinator
 from .privacy import safe_entry_data
+from .dashboard_resources import async_register_cards
 
 async def async_setup(hass, config):
+    data = hass.data.setdefault(DOMAIN, {'entries':set(),'static':False})
+    if not data['static']:
+        await hass.http.async_register_static_paths([StaticPathConfig('/findmy_live_assets',str(Path(__file__).parent/'frontend'),False)])
+        data['static'] = True
+    await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     return True
 
 async def async_setup_entry(hass, entry):
+    await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     client = provider(hass, safe_entry_data(entry.data))
     try:
         if await client.open():
