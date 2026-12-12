@@ -280,27 +280,32 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
                 fences.pop(self.fence_id)
                 return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
             name=user_input['name'].strip()
-            device=user_input['device']
+            chosen=[user_input['device']] if old else list(dict.fromkeys(user_input.get('devices',[])))
             location=user_input['location']
             radius=user_input['radius']
-            if not name or len(name)>100 or device not in devices or not valid_location(location) or not valid_number(radius,1,100000):
+            if not name or len(name)>100 or not chosen or not set(chosen)<=set(devices) or not valid_location(location) or not valid_number(radius,1,100000):
                 errors['base']='invalid_fence'
             else:
-                fences[self.fence_id]={'name':name,'device':device,'device_name':devices[device],
-                    'latitude':location['latitude'],'longitude':location['longitude'],'radius':radius}
+                for index,device in enumerate(chosen):
+                    key=self.fence_id if index==0 else uuid4().hex
+                    label=name if len(chosen)==1 else f'{name} – {devices[device]}'[:100]
+                    fences[key]={'name':label,'device':device,'device_name':devices[device],
+                        'latitude':location['latitude'],'longitude':location['longitude'],'radius':radius}
                 return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
         first=next(iter(devices))
         center={'latitude':old.get('latitude',self.hass.config.latitude),
                 'longitude':old.get('longitude',self.hass.config.longitude)}
         fields={
             vol.Required('name',default=old.get('name','Radius')):str,
-            vol.Required('device',default=old.get('device',first)):choice([
-                {'value':key,'label':name} for key,name in devices.items()]),
             vol.Required('location',default=center):selector.LocationSelector(selector.LocationSelectorConfig(radius=False)),
             vol.Required('radius',default=old.get('radius',200)):selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1,max=100000,step=1,unit_of_measurement='m',mode=selector.NumberSelectorMode.BOX))}
+        device_choices=[{'value':key,'label':name} for key,name in devices.items()]
         if old:
+            fields[vol.Required('device',default=old.get('device',first))]=choice(device_choices)
             fields[vol.Optional('remove',default=False)]=bool
+        else:
+            fields[vol.Required('devices',default=[first])]=vol.All(choice(device_choices,True),vol.Length(min=1))
         return self.async_show_form(step_id='geofence_edit',data_schema=vol.Schema(fields),errors=errors)
 
     async def async_step_interval(self,user_input=None):
