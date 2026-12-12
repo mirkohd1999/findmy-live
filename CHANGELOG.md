@@ -1,3 +1,8 @@
+## 0.3.0.dev20
+- Explicit German settings menu labels and readable field names, even with cached translations.
+- Native location selector displays and edits the radius on the map; multi-device creation retained.
+- Retain automatic dashboard resources.
+
 ## 0.3.0.dev19
 - Select multiple devices when creating a radius; each receives an independent binary sensor with the same center and radius. Existing sensors remain individually editable with stable IDs.
 
