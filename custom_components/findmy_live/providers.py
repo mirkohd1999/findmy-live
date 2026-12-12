@@ -174,3 +174,8 @@ class Demo:
 
 def provider(hass, data):
     return {'cloud': Cloud, 'airtag': Accessories, 'demo': Demo}[data['mode']](hass, data)
+
+
+def pending_clients(hass):
+    """Newly authenticated clients awaiting config-entry setup; memory only."""
+    return hass.data.setdefault('findmy_live_pending_clients', {})
