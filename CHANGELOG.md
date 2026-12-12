@@ -1,3 +1,6 @@
+## 0.2.0b11
+- Select multiple devices for a radius and create separate on/off sensors; edit existing sensors individually.
+
 ## 0.2.0b10
 - Add radius sensor management directly under the account settings gear.
 
