@@ -1,5 +1,11 @@
 # Native development
 
+## 0.3.0.dev14
+- Six distinct fixed fictional demo device locations with model-specific icons and sample battery values.
+- Retain original demo IDs; refresh timestamps only, never move demo markers.
+- No real Apple calls or sound commands; add three offline fixture tests.
+
+
 ## 0.3.0.dev13
 - Reuse the active Apple session for device additions.
 - Allow adding previously discovered devices from non-credential metadata even when the session is unavailable.
