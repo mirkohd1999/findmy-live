@@ -1,3 +1,8 @@
+## 0.3.0.dev21
+- Create, update and remove radius sensors live when options are saved; do not unload Apple devices or reauthenticate.
+- Preserve sensor IDs and existing radius configurations. Apply polling interval changes without reconnecting.
+- Keep device selection and imported-report changes working without unconditional reloads.
+
 ## 0.3.0.dev20
 - Explicit German settings menu labels and readable field names, even with cached translations.
 - Native location selector displays and edits the radius on the map; multi-device creation retained.
