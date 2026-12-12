@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – Eigenentwicklung",
-        "description": "Wähle Demo oder Apple-Geräte. Nach der Apple-Anmeldung wählst du die gewünschten verfügbaren Geräte. AirTags können noch nicht automatisch erkannt werden.",
+        "description": "Wähle Demo, Apple-Geräte oder die separate Verwaltung der Radius-Sensoren. Radius-Sensoren verwenden bereits eingerichtete Geräte und benötigen keine eigene Apple-Anmeldung.",
         "data": {
           "mode": "Quelle"
         }
@@ -84,7 +84,7 @@
           "add_devices": "Weitere Geräte hinzufügen",
           "interval": "Standort-Abfrageintervall",
           "import_airtag": "AirTag-Bericht importieren (manuell)",
-          "geofences": "Radius-Sensoren verwalten",
+          "geofences": "Vorhandene Radius-Sensoren bearbeiten",
           "airtag_update": "AirTag-Bericht aktualisieren"
         }
       },
@@ -128,7 +128,7 @@
       },
       "geofences": {
         "title": "Radius-Sensoren",
-        "description": "Wähle + zum Hinzufügen oder einen vorhandenen Sensor zur Bearbeitung.",
+        "description": "Wähle einen Sensor zum Bearbeiten. Im separaten Radius-Sensoren-Eintrag kannst du mit + weitere Sensoren erstellen.",
         "data": {
           "target": "Radius-Sensor (+ = neu)"
         }
@@ -159,7 +159,7 @@
       "discovery_failed": "Geräte konnten nicht geladen werden. Prüfe die Apple-Verbindung.",
       "no_new_devices": "Apple meldet derzeit keine weiteren verfügbaren Geräte.",
       "no_cached_devices": "Keine weiteren bekannten Geräte gespeichert. Verbinde den Apple-Account erneut, um weitere Geräte zu erkennen.",
-      "no_fence_devices": "Noch keine eingebundenen Geräte verfügbar. Prüfe die Integration oder starte die Demo."
+      "no_fence_devices": "Keine eingebundenen FindMy-Live-Geräte verfügbar. Richte zuerst ein Apple-Konto oder die Demo ein."
     }
   },
   "entity": {
