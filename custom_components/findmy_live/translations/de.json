@@ -83,7 +83,9 @@
         "menu_options": {
           "add_devices": "Weitere Geräte hinzufügen",
           "interval": "Standort-Abfrageintervall",
-          "import_airtag": "AirTag-Bericht importieren (manuell)"
+          "import_airtag": "AirTag-Bericht importieren (manuell)",
+          "geofences": "Radius-Sensoren verwalten",
+          "airtag_update": "AirTag-Bericht aktualisieren"
         }
       },
       "airtag_update": {
@@ -123,6 +125,24 @@
         "data": {
           "devices": "Weitere Geräte"
         }
+      },
+      "geofences": {
+        "title": "Radius-Sensoren",
+        "description": "Wähle + zum Hinzufügen oder einen vorhandenen Sensor zur Bearbeitung.",
+        "data": {
+          "target": "Radius-Sensor (+ = neu)"
+        }
+      },
+      "geofence_edit": {
+        "title": "Radius-Sensor einstellen",
+        "description": "Wähle den Mittelpunkt auf der Karte. Der Sensor ist innerhalb des Radius ein und außerhalb aus. Fehlende oder zu alte Standortberichte ergeben Nicht verfügbar. Der Abstand wird anhand der gemeldeten Position berechnet.",
+        "data": {
+          "name": "Sensorname",
+          "device": "Gerät",
+          "location": "Mittelpunkt auf der Karte",
+          "radius": "Radius in Metern",
+          "remove": "Diesen Sensor löschen"
+        }
       }
     },
     "error": {
@@ -130,14 +150,16 @@
       "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
       "older_report": "Der Bericht ist nicht neuer als der vorhandene.",
       "invalid_devices": "Bitte mindestens ein verfügbares Gerät auswählen.",
-      "too_many_tags": "Maximal 100 manuelle AirTag-Einträge pro Konto."
+      "too_many_tags": "Maximal 100 manuelle AirTag-Einträge pro Konto.",
+      "invalid_fence": "Bitte einen gültigen Namen, ein Gerät, einen Mittelpunkt und Radius von 1–100.000 m angeben."
     },
     "abort": {
       "all_devices_selected": "Alle verfügbaren Geräte sind bereits zur automatischen Einrichtung ausgewählt.",
       "reconnect_required": "Bitte zuerst den Apple-Account erneut verbinden.",
       "discovery_failed": "Geräte konnten nicht geladen werden. Prüfe die Apple-Verbindung.",
       "no_new_devices": "Apple meldet derzeit keine weiteren verfügbaren Geräte.",
-      "no_cached_devices": "Keine weiteren bekannten Geräte gespeichert. Verbinde den Apple-Account erneut, um weitere Geräte zu erkennen."
+      "no_cached_devices": "Keine weiteren bekannten Geräte gespeichert. Verbinde den Apple-Account erneut, um weitere Geräte zu erkennen.",
+      "no_fence_devices": "Noch keine eingebundenen Geräte verfügbar. Prüfe die Integration oder starte die Demo."
     }
   },
   "entity": {
