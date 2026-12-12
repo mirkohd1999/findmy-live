@@ -102,26 +102,25 @@
       "interval": {
         "title": "Update settings",
         "data": {
-          "interval": "Polling interval in seconds (30–1800)"
+          "Abfrageintervall (Sekunden)": "Polling interval (30–1800 seconds)"
         }
       },
       "geofences": {
-        "title": "Radius sensors",
-        "description": "Choose + to add or select an existing sensor to edit.",
+        "title": "Manage radius sensors",
+        "description": "Create or edit a radius sensor.",
         "data": {
-          "target": "Radius sensor (+ = new)"
+          "Auswahl": "Choose action"
         }
       },
       "geofence_edit": {
         "title": "Configure radius sensor",
-        "description": "Choose a center and radius. Select multiple devices when creating sensors. Each device gets its own on/off sensor. Missing or stale locations are unavailable.",
+        "description": "Move the center or change the radius on the map. Each selected device receives its own on/off sensor.",
         "data": {
-          "name": "Sensor name",
-          "device": "Device",
-          "location": "Center on map",
-          "radius": "Radius in meters",
-          "remove": "Delete this sensor",
-          "devices": "Devices (multiple selection)"
+          "Sensorname": "Sensor name",
+          "Standort und Radius": "Location and radius",
+          "Gerät": "Device",
+          "Geräte": "Devices (multiple selection)",
+          "Sensor löschen": "Delete this sensor"
         }
       }
     },
