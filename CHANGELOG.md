@@ -1,3 +1,6 @@
+## 0.2.0b10
+- Add radius sensor management directly under the account settings gear.
+
 # Changelog
 
 ## 0.2.0b9 – Dashboard r8
