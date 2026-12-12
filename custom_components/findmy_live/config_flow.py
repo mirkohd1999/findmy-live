@@ -36,6 +36,10 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self,user_input=None):
         if user_input:
             mode=user_input['mode']
+            if mode=='geofences':
+                await self.async_set_unique_id('native_geofences')
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(title='FindMy Live – Radius-Sensoren',data={'mode':'geofences'})
             if mode=='demo':
                 await self.async_set_unique_id('native_demo')
                 self._abort_if_unique_id_configured()
@@ -51,7 +55,8 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason='apple_not_implemented')
         return self.async_show_form(step_id='user',data_schema=vol.Schema({vol.Required('mode'):choice([
             {'value':'demo','label':'Demo'},
-            {'value':'apple','label':'Apple'}])}))
+            {'value':'apple','label':'Apple'},
+            {'value':'geofences','label':'Radius-Sensoren / Radius sensors'}])}))
 
     async def async_step_local(self,user_input=None):
         options=[{'value':s.entity_id,'label':s.name} for s in self.hass.states.async_all('device_tracker') if eligible(s)]
@@ -226,12 +231,17 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class FindMyOptions(config_entries.OptionsFlowWithReload):
     async def async_step_init(self,user_input=None):
         mode=self.config_entry.data['mode']
+        if mode=='geofences':
+            return await self.async_step_geofences(user_input)
         if mode=='airtag_import':
-            menu=['airtag_update','geofences']
+            menu=['airtag_update']
         elif mode=='apple':
-            menu=['add_devices','import_airtag','geofences','interval']
+            menu=['add_devices','import_airtag','interval']
         else:
-            menu=['geofences','interval']
+            menu=['interval']
+        # Do not silently migrate or delete legacy sensors and break automations.
+        if self.config_entry.options.get('geofences'):
+            menu.append('geofences')
         return self.async_show_menu(step_id='init',menu_options=menu)
 
     async def async_step_geofences(self,user_input=None):
@@ -239,13 +249,15 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         fences=entry.options.get('geofences',{})
         if user_input is not None:
             action=user_input['target']
-            if action=='new' or action in fences:
+            if (action=='new' and entry.data['mode']=='geofences') or action in fences:
                 self.fence_id=uuid4().hex if action=='new' else action
                 return await self.async_step_geofence_edit()
-        choices=[{'value':'new','label':'+'}]+[
+        choices=([{'value':'new','label':'+'}] if entry.data['mode']=='geofences' else [])+[
             {'value':key,'label':f"{fence['name']} · {fence.get('device_name','')}"} for key,fence in fences.items()]
+        if not choices:
+            return self.async_abort(reason='no_fence_devices')
         return self.async_show_form(step_id='geofences',data_schema=vol.Schema({
-            vol.Required('target',default='new'):choice(choices)}))
+            vol.Required('target',default=choices[0]['value']):choice(choices)}))
 
     async def async_step_geofence_edit(self,user_input=None):
         entry=self.config_entry
@@ -253,7 +265,12 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         old=fences.get(self.fence_id,{})
         coordinator=getattr(entry,'runtime_data',None)
         points=getattr(coordinator,'data',None) or {}
-        devices={key:p.name for key,p in points.items()}
+        if entry.data['mode']=='geofences':
+            devices={s.attributes['findmy_live_id']: s.attributes.get('findmy_live_name') or s.name
+                for s in self.hass.states.async_all('device_tracker')
+                if isinstance(s.attributes.get('findmy_live_id'),str)}
+        else:
+            devices={key:p.name for key,p in points.items()}
         # Permit editing a configured fence even when its device is temporarily absent.
         if old.get('device'):
             devices.setdefault(old['device'],old.get('device_name',old['device']))
