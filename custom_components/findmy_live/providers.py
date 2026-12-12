@@ -1,8 +1,8 @@
 """Project-owned provider implementation; no third-party Apple libraries."""
-from datetime import datetime, timezone
 from typing import Protocol
 from .model import Position, coordinates, number, cloud_position
 from .apple_web import WebSession, SessionExpired
+from .demo_locations import demo_positions
 import asyncio
 
 class LocationProvider(Protocol):
@@ -19,10 +19,7 @@ class Demo:
     async def open(self):
         pass
     async def read(self):
-        now = datetime.now(timezone.utc)
-        return {p.key: p for p in (
-            Position('demo_phone','Demo iPhone','Demo',52.516,13.378,15,now,82),
-            Position('demo_tag','Demo AirTag','Demo',52.521,13.413,45,now))}
+        return demo_positions()
     async def close(self):
         pass
 
