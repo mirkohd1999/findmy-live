@@ -1,5 +1,11 @@
 # Native development
 
+## 0.3.0.dev13
+- Reuse the active Apple session for device additions.
+- Allow adding previously discovered devices from non-credential metadata even when the session is unavailable.
+- Keep existing selections and settings; new locations still require valid authentication.
+
+
 ## 0.3.0.dev12
 - Register cards as Lovelace storage resources instead of general frontend scripts.
 - Load existing resources before writing; update only the FindMy Live module, never replace unrelated resources.
