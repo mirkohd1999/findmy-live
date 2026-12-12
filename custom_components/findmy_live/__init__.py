@@ -25,6 +25,8 @@ async def async_setup(hass, config):
     return True
 
 async def async_setup_entry(hass,entry):
+    # Retry registration on install/reload, even when Apple needs reauth.
+    await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     if entry.data.get('mode') not in ('local','demo','apple','airtag_import'):
         raise ConfigEntryNotReady('Use a clean test installation for the native development branch')
     apple=entry.data['mode'] in ('apple','airtag_import')
