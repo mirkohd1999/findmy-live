@@ -116,6 +116,13 @@
           "report": "Encrypted report with key (JSON)",
           "authorized": "I am authorized to locate this accessory"
         }
+      },
+      "add_cached_devices": {
+        "title": "Add previously discovered devices",
+        "description": "Apple is currently unavailable. Choose previously discovered devices from the saved list. New locations require a restored Apple connection.",
+        "data": {
+          "devices": "Additional devices"
+        }
       }
     },
     "error": {
@@ -129,7 +136,8 @@
       "all_devices_selected": "All available devices are already selected for automatic setup.",
       "reconnect_required": "Reconnect the Apple account first.",
       "discovery_failed": "Could not load devices. Check the Apple connection.",
-      "no_new_devices": "Apple currently reports no additional available devices."
+      "no_new_devices": "Apple currently reports no additional available devices.",
+      "no_cached_devices": "No additional known devices saved. Reconnect Apple to discover more devices."
     }
   },
   "entity": {
