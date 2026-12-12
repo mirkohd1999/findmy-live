@@ -9,7 +9,7 @@ from .const import DOMAIN
 from .geofence import valid_location, valid_number
 from .diagnostics import classify
 from .privacy import safe_entry_data, without_passwords
-from .providers import provider, AuthRequired, CodeDeliveryFailed
+from .providers import provider, AuthRequired, CodeDeliveryFailed, pending_clients
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -176,7 +176,14 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def _finish_devices(self):
         names=self.data.get('device_names',{})
         self.data['device_names']={key:names[key] for key in self.data['selected'] if names.get(key)}
-        await self.client.close()
+        # Hand off the already authenticated client in memory, not its password.
+        cache=pending_clients(self.hass)
+        storage_id=self.data['storage_id']
+        previous=cache.pop(storage_id,None)
+        if previous is not None and previous is not self.client:
+            await previous.close()
+        cache[storage_id]=self.client
+        self.client=None
         self.data=safe_entry_data(self.data)
         if getattr(self,'reauth',False):
             return self.async_update_reload_and_abort(self._get_reauth_entry(),data=safe_entry_data(self.data))
