@@ -72,3 +72,7 @@ Einstellungen → Dashboards → ⋮ → Ressourcen. Dort muss `/findmy_live_ass
 ## Geräte ohne erneute Anmeldung hinzufügen (dev13)
 
 Einstellungen → Geräte & Dienste → FindMy Live → Konfigurieren → Weitere Geräte hinzufügen. Eine gültige RAM-Sitzung wird wiederverwendet. Falls Apple nicht erreichbar ist oder die Sitzung fehlt, können bereits erkannte Geräte aus der gespeicherten Geräteliste ausgewählt werden. Diese Liste enthält nur Geräte-IDs, Namen und Gerätetypen, keine Apple-Zugangsdaten, Sitzungen oder Koordinaten. Bei bestehenden Installationen wird die Liste bei der nächsten erfolgreichen Anmeldung bzw. beim Speichern weiterer Geräte befüllt. Nach einem vollständigen HA-Neustart oder bei abgelaufener Sitzung ist für aktuelle Apple-Standorte weiterhin eine erneute Anmeldung erforderlich. Noch nie erkannte Geräte benötigen einen erfolgreichen Apple-Abruf. Die bestehende Auswahl und das Abfrageintervall bleiben erhalten.
+
+## Demo mit festen Standorten (dev14)
+
+Sechs fiktive Geräte (iPhone, AirTag, Apple Watch, iPad, MacBook, AirPods) erhalten unterschiedliche feste Beispielkoordinaten im Raum Berlin/Potsdam. Bei jeder Aktualisierung bleiben alle Koordinaten und Beispielakkustände unverändert; nur der simulierte Meldungszeitpunkt wird aktualisiert. Kein Apple-Konto, keine echten Standortdaten, keine Klingelanfrage. Bestehende Demo-Geräte bleiben erhalten; nach dem Update und Neustart erscheinen die zusätzlichen Geräte automatisch.
