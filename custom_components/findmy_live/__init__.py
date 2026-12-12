@@ -1,5 +1,6 @@
 """Home Assistant lifecycle and authenticated sidebar panel."""
 from pathlib import Path
+from datetime import timedelta
 import shutil
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
@@ -53,11 +54,14 @@ async def async_setup_entry(hass, entry):
             frontend.async_remove_panel(hass,'findmy-live')
         await client.close()
         raise
-    entry.async_on_unload(entry.add_update_listener(_reload))
+    entry.async_on_unload(entry.add_update_listener(_options_updated))
     return True
 
-async def _reload(hass, entry):
-    await hass.config_entries.async_reload(entry.entry_id)
+async def _options_updated(hass, entry):
+    # Radius settings are synchronized by the binary sensor platform itself.
+    # Changing the interval must not disconnect the active Apple client.
+    coordinator = entry.runtime_data
+    coordinator.update_interval = timedelta(seconds=max(30,min(1800,entry.options.get('interval',entry.data.get('interval',30)))))
 
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
