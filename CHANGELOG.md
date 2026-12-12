@@ -1,3 +1,8 @@
+## 0.3.0.dev15
+- Register dashboard cards on integration setup and entry setup/reload.
+- Serialize registration and update the existing resource instead of adding duplicates.
+- Delayed frontend loader for read-only YAML resources or storage registration failure.
+
 # Native development
 
 ## 0.3.0.dev14
