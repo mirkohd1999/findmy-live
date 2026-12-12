@@ -1,3 +1,8 @@
+## 0.3.0.dev16
+- Configure multiple geofence binary sensors through the integration options: device, map center and radius (1–100,000 m).
+- On inside, off outside; missing/stale positions or failed updates are unavailable. Freshness limit is the greater of 15 minutes or twice the polling interval.
+- Edit or remove individual sensors; distance in meters and radius exposed as attributes. Works with Demo and existing authorized locations; no extra Apple requests.
+
 ## 0.3.0.dev15
 - Register dashboard cards on integration setup and entry setup/reload.
 - Serialize registration and update the existing resource instead of adding duplicates.
