@@ -6,6 +6,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 from .const import DOMAIN
+from .geofence import valid_location, valid_number
 from .diagnostics import classify
 from .privacy import safe_entry_data, without_passwords
 from .providers import provider, AuthRequired, CodeDeliveryFailed
@@ -219,8 +220,72 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class FindMyOptions(config_entries.OptionsFlow):
-    async def async_step_init(self, user_input=None):
-        if user_input:
-            return self.async_create_entry(title='', data=user_input)
-        return self.async_show_form(step_id='init', data_schema=vol.Schema({
-            vol.Required('interval', default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
+    async def async_step_init(self,user_input=None):
+        return self.async_show_menu(step_id='init',menu_options=['interval','geofences'])
+
+    async def async_step_geofences(self,user_input=None):
+        entry=self.config_entry
+        fences=entry.options.get('geofences',{})
+        if user_input is not None:
+            action=user_input['target']
+            if action=='new' or action in fences:
+                self.fence_id=uuid4().hex if action=='new' else action
+                return await self.async_step_geofence_edit()
+        choices=[{'value':'new','label':'+'}]+[
+            {'value':key,'label':f"{fence['name']} · {fence.get('device_name','')}"} for key,fence in fences.items()]
+        if not choices:
+            return self.async_abort(reason='no_fence_devices')
+        return self.async_show_form(step_id='geofences',data_schema=vol.Schema({
+            vol.Required('target',default=choices[0]['value']):choice(choices)}))
+
+    async def async_step_geofence_edit(self,user_input=None):
+        entry=self.config_entry
+        fences=dict(entry.options.get('geofences',{}))
+        old=fences.get(self.fence_id,{})
+        coordinator=getattr(entry,'runtime_data',None)
+        points=getattr(coordinator,'data',None) or {}
+        if entry.data['mode']=='geofences':
+            devices={s.attributes['findmy_live_id']: s.attributes.get('findmy_live_name') or s.name
+                for s in self.hass.states.async_all('device_tracker')
+                if isinstance(s.attributes.get('findmy_live_id'),str)}
+        else:
+            devices={key:p.name for key,p in points.items()}
+        # Permit editing a configured fence even when its device is temporarily absent.
+        if old.get('device'):
+            devices.setdefault(old['device'],old.get('device_name',old['device']))
+        if not devices:
+            return self.async_abort(reason='no_fence_devices')
+        errors={}
+        if user_input is not None:
+            if user_input.get('remove') and self.fence_id in fences:
+                fences.pop(self.fence_id)
+                return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
+            name=user_input['name'].strip()
+            device=user_input['device']
+            location=user_input['location']
+            radius=user_input['radius']
+            if not name or len(name)>100 or device not in devices or not valid_location(location) or not valid_number(radius,1,100000):
+                errors['base']='invalid_fence'
+            else:
+                fences[self.fence_id]={'name':name,'device':device,'device_name':devices[device],
+                    'latitude':location['latitude'],'longitude':location['longitude'],'radius':radius}
+                return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
+        first=next(iter(devices))
+        center={'latitude':old.get('latitude',self.hass.config.latitude),
+                'longitude':old.get('longitude',self.hass.config.longitude)}
+        fields={
+            vol.Required('name',default=old.get('name','Radius')):str,
+            vol.Required('device',default=old.get('device',first)):choice([
+                {'value':key,'label':name} for key,name in devices.items()]),
+            vol.Required('location',default=center):selector.LocationSelector(selector.LocationSelectorConfig(radius=False)),
+            vol.Required('radius',default=old.get('radius',200)):selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1,max=100000,step=1,unit_of_measurement='m',mode=selector.NumberSelectorMode.BOX))}
+        if old:
+            fields[vol.Optional('remove',default=False)]=bool
+        return self.async_show_form(step_id='geofence_edit',data_schema=vol.Schema(fields),errors=errors)
+
+    async def async_step_interval(self,user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(title='',data={**self.config_entry.options,**user_input})
+        return self.async_show_form(step_id='interval',data_schema=vol.Schema({
+            vol.Required('interval',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
