@@ -93,11 +93,42 @@
   "options": {
     "step": {
       "init": {
+        "title": "Configure FindMy Live",
+        "menu_options": {
+          "interval": "Location polling interval",
+          "geofences": "Manage radius sensors"
+        }
+      },
+      "interval": {
         "title": "Update settings",
         "data": {
-          "interval": "Polling interval in seconds (60–1800)"
+          "interval": "Polling interval in seconds (30–1800)"
+        }
+      },
+      "geofences": {
+        "title": "Radius sensors",
+        "description": "Choose + to add or select an existing sensor to edit.",
+        "data": {
+          "target": "Radius sensor (+ = new)"
+        }
+      },
+      "geofence_edit": {
+        "title": "Configure radius sensor",
+        "description": "Select the center on the map. The sensor is on inside the radius and off outside. Missing or stale locations are unavailable. Distance uses the reported position.",
+        "data": {
+          "name": "Sensor name",
+          "device": "Device",
+          "location": "Center on map",
+          "radius": "Radius in meters",
+          "remove": "Delete this sensor"
         }
       }
+    },
+    "error": {
+      "invalid_fence": "Enter a valid name, device, center and radius of 1–100,000 m."
+    },
+    "abort": {
+      "no_fence_devices": "No configured FindMy Live devices available. Set up an Apple account or Demo first."
     }
   },
   "entity": {
