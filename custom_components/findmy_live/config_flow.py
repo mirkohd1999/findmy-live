@@ -9,7 +9,7 @@ from .const import DOMAIN
 from .providers import eligible, Apple, ImportedAirTag, runtime_clients
 from .airtag_report import import_export, ReportError
 from .apple_web import AppleError
-from .device_selection import available_additions, add_devices
+from .device_selection import add_devices, device_inventory, saved_inventory, available_inventory, selected_devices
 from .airtag_runtime import reports
 
 _LOGGER=logging.getLogger(__name__)
@@ -133,6 +133,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if not self.devices:
             await self._discard()
             return self.async_abort(reason='no_devices')
+        self.settings['device_inventory']=device_inventory(self.devices)
         if self.reauth and self.settings.get('selected') and set(self.settings['selected'])<=set(self.devices):
             return await self._finish_devices()
         return await self.async_step_devices()
@@ -172,7 +173,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         keys=self.settings['selected']
         names=self.settings.get('device_names',{})
         # Persist only selected aliases and ordinary settings, not authentication.
-        data={key:self.settings[key] for key in ('mode','storage_id','interval','family','selected','device_names') if key in self.settings}
+        data={key:self.settings[key] for key in ('mode','storage_id','interval','family','selected','device_names','device_inventory') if key in self.settings}
         data['device_names']={key:names[key] for key in keys if names.get(key)}
         if data['mode']=='local':
             return self.async_create_entry(title='FindMy Live – HA GPS',data=data)
@@ -183,7 +184,9 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if old:
             await old.close()
         if self.reauth:
-            return self.async_update_reload_and_abort(self._get_reauth_entry(),data=data)
+            entry=self._get_reauth_entry()
+            data['device_inventory']={**saved_inventory(entry.data,entry.options),**data.get('device_inventory',{})}
+            return self.async_update_reload_and_abort(entry,data=data)
         return self.async_create_entry(title='FindMy Live – Apple',data=data)
 
     async def async_step_airtag_import(self,user_input=None):
@@ -238,27 +241,36 @@ class FindMyOptions(config_entries.OptionsFlowWithReload):
         if not entry.data.get('selected'):
             return self.async_abort(reason='all_devices_selected')
         if user_input is None:
+            self.inventory=saved_inventory(entry.data,entry.options)
+            self.cached_only=True
             client=runtime_clients(self.hass).get(entry.data['storage_id'])
-            if client is None:
-                return self.async_abort(reason='reconnect_required')
-            try:
-                self.discovered=await client.read()
-            except Exception:
-                return self.async_abort(reason='discovery_failed')
-        available=available_additions(entry.data,entry.options,self.discovered)
+            if client is not None:
+                try:
+                    discovered=await client.read()
+                except Exception:
+                    # Configuration can still use previously known device IDs.
+                    pass
+                else:
+                    self.inventory=device_inventory(discovered)
+                    self.cached_only=False
+        available=available_inventory(entry.data,entry.options,self.inventory)
         if not available:
-            return self.async_abort(reason='no_new_devices')
+            return self.async_abort(reason='no_cached_devices' if self.cached_only else 'no_new_devices')
         errors={}
         if user_input is not None:
             try:
-                options=add_devices(entry.data,entry.options,user_input['devices'],self.discovered)
+                options=add_devices(entry.data,entry.options,user_input['devices'],self.inventory)
             except ValueError:
                 errors['base']='invalid_devices'
             else:
+                options['device_inventory']={**saved_inventory(entry.data,entry.options),**self.inventory}
                 return self.async_create_entry(title='',data=options)
-        choices=[{'value':key,'label':f'{p.name} · {p.kind}'} for key,p in available.items()]
-        return self.async_show_form(step_id='add_devices',data_schema=vol.Schema({
+        choices=[{'value':key,'label':f"{item['name']} · {item['kind']}"} for key,item in available.items()]
+        return self.async_show_form(step_id='add_cached_devices' if self.cached_only else 'add_devices',data_schema=vol.Schema({
             vol.Required('devices'):vol.All(choice(choices,True),vol.Length(min=1))}),errors=errors)
+
+    async def async_step_add_cached_devices(self,user_input=None):
+        return await self.async_step_add_devices(user_input)
 
     async def async_step_import_airtag(self,user_input=None):
         entry=self.config_entry
