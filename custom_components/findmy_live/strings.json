@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "FindMy Live – native development",
-        "description": "Choose demo or Apple devices. After sign-in, choose the available devices you want. AirTags cannot yet be discovered automatically.",
+        "description": "Choose Demo, Apple devices, or separate radius sensor management. Radius sensors use existing devices without a separate Apple login.",
         "data": {
           "mode": "Source"
         }
@@ -84,7 +84,7 @@
           "add_devices": "Add more devices",
           "interval": "Location polling interval",
           "import_airtag": "Import AirTag report (manual)",
-          "geofences": "Manage radius sensors",
+          "geofences": "Edit existing radius sensors",
           "airtag_update": "Update AirTag report"
         }
       },
@@ -128,7 +128,7 @@
       },
       "geofences": {
         "title": "Radius sensors",
-        "description": "Choose + to add or select an existing sensor to edit.",
+        "description": "Select a sensor to edit. In the separate radius sensor entry, choose + to create additional sensors.",
         "data": {
           "target": "Radius sensor (+ = new)"
         }
@@ -159,7 +159,7 @@
       "discovery_failed": "Could not load devices. Check the Apple connection.",
       "no_new_devices": "Apple currently reports no additional available devices.",
       "no_cached_devices": "No additional known devices saved. Reconnect Apple to discover more devices.",
-      "no_fence_devices": "No configured devices available yet. Check the integration or start Demo."
+      "no_fence_devices": "No configured FindMy Live devices available. Set up an Apple account or Demo first."
     }
   },
   "entity": {
