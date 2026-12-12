@@ -5,8 +5,9 @@ import shutil
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from .const import DOMAIN, PLATFORMS, VERSION
-from .providers import provider, AuthRequired
+from .providers import provider, AuthRequired, pending_clients
 from .coordinator import LiveCoordinator
 from .privacy import safe_entry_data
 from .dashboard_resources import async_register_cards
@@ -17,13 +18,22 @@ async def async_setup(hass, config):
         await hass.http.async_register_static_paths([StaticPathConfig('/findmy_live_assets',str(Path(__file__).parent/'frontend'),False)])
         data['static'] = True
     await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
+    async def close_pending(_event):
+        for storage_id in list(pending_clients(hass)):
+            client = pending_clients(hass).pop(storage_id,None)
+            if client is not None:
+                await client.close()
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP,close_pending)
     return True
 
 async def async_setup_entry(hass, entry):
     await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
-    client = provider(hass, safe_entry_data(entry.data))
+    client = pending_clients(hass).pop(entry.data.get('storage_id'),None)
+    authenticated = client is not None
+    if client is None:
+        client = provider(hass, safe_entry_data(entry.data))
     try:
-        if await client.open():
+        if not authenticated and await client.open():
             raise AuthRequired()
         if entry.data['mode'] == 'airtag':
             for tag in entry.data.get('accessories',[]):
@@ -75,6 +85,9 @@ async def async_unload_entry(hass, entry):
 
 async def async_remove_entry(hass, entry):
     storage_id = entry.data.get('storage_id','')
+    pending = pending_clients(hass).pop(storage_id,None)
+    if pending is not None:
+        await pending.close()
     if len(storage_id) == 32 and all(c in '0123456789abcdef' for c in storage_id):
         await hass.async_add_executor_job(shutil.rmtree,hass.config.path('.storage',DOMAIN,storage_id),True)
 
