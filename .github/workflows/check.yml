@@ -22,4 +22,5 @@ jobs:
       - run: node --check custom_components/findmy_live/frontend/panel.js
       - run: node --check custom_components/findmy_live/frontend/panel-r8.js
       - run: node --input-type=module --check < custom_components/findmy_live/frontend/cards.js
+      - run: node --input-type=module --check < custom_components/findmy_live/frontend/cards-loader.js
       - run: python -m json.tool custom_components/findmy_live/manifest.json
