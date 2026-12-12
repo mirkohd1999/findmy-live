@@ -84,7 +84,7 @@
           "add_devices": "Add more devices",
           "interval": "Location polling interval",
           "import_airtag": "Import AirTag report (manual)",
-          "geofences": "Edit existing radius sensors",
+          "geofences": "Manage radius sensors",
           "airtag_update": "Update AirTag report"
         }
       },
@@ -128,7 +128,7 @@
       },
       "geofences": {
         "title": "Radius sensors",
-        "description": "Select a sensor to edit. In the separate radius sensor entry, choose + to create additional sensors.",
+        "description": "Choose + to add or select an existing sensor to edit.",
         "data": {
           "target": "Radius sensor (+ = new)"
         }
