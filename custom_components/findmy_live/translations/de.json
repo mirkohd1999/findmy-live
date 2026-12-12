@@ -84,7 +84,7 @@
           "add_devices": "Weitere Geräte hinzufügen",
           "interval": "Standort-Abfrageintervall",
           "import_airtag": "AirTag-Bericht importieren (manuell)",
-          "geofences": "Vorhandene Radius-Sensoren bearbeiten",
+          "geofences": "Radius-Sensoren verwalten",
           "airtag_update": "AirTag-Bericht aktualisieren"
         }
       },
@@ -128,7 +128,7 @@
       },
       "geofences": {
         "title": "Radius-Sensoren",
-        "description": "Wähle einen Sensor zum Bearbeiten. Im separaten Radius-Sensoren-Eintrag kannst du mit + weitere Sensoren erstellen.",
+        "description": "Wähle + zum Hinzufügen oder einen vorhandenen Sensor zum Bearbeiten.",
         "data": {
           "target": "Radius-Sensor (+ = neu)"
         }
