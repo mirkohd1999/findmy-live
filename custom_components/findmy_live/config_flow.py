@@ -38,8 +38,8 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title='FindMy Live Demo', data=safe_entry_data(self.data))
             return await self.async_step_login()
         return self.async_show_form(step_id='user', data_schema=vol.Schema({vol.Required('mode'): choice([
-            {'value':'cloud','label':'Apple – alle Geräte / all devices'},
-            {'value':'demo','label':'Demo (ohne Apple-Anmeldung / no Apple login)'}])}))
+            {'value':'cloud','label':'Apple – alle Geräte'},
+            {'value':'demo','label':'Demo (ohne Apple-Anmeldung)'}])}))
 
     async def async_step_login(self, user_input=None):
         errors = {}
@@ -221,22 +221,22 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 class FindMyOptions(config_entries.OptionsFlow):
     async def async_step_init(self,user_input=None):
-        return self.async_show_menu(step_id='init',menu_options=['interval','geofences'])
+        return self.async_show_menu(step_id='init',menu_options={'interval':'Standort-Abfrageintervall','geofences':'Radius-Sensoren verwalten'})
 
     async def async_step_geofences(self,user_input=None):
         entry=self.config_entry
         fences=entry.options.get('geofences',{})
         if user_input is not None:
-            action=user_input['target']
+            action=user_input['Auswahl']
             if action=='new' or action in fences:
                 self.fence_id=uuid4().hex if action=='new' else action
                 return await self.async_step_geofence_edit()
-        choices=[{'value':'new','label':'+'}]+[
+        choices=[{'value':'new','label':'+ Radius-Sensor erstellen'}]+[
             {'value':key,'label':f"{fence['name']} · {fence.get('device_name','')}"} for key,fence in fences.items()]
         if not choices:
             return self.async_abort(reason='no_fence_devices')
         return self.async_show_form(step_id='geofences',data_schema=vol.Schema({
-            vol.Required('target',default=choices[0]['value']):choice(choices)}))
+            vol.Required('Auswahl',default=choices[0]['value']):choice(choices)}))
 
     async def async_step_geofence_edit(self,user_input=None):
         entry=self.config_entry
@@ -257,13 +257,13 @@ class FindMyOptions(config_entries.OptionsFlow):
             return self.async_abort(reason='no_fence_devices')
         errors={}
         if user_input is not None:
-            if user_input.get('remove') and self.fence_id in fences:
+            if user_input.get('Sensor löschen') and self.fence_id in fences:
                 fences.pop(self.fence_id)
                 return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
-            name=user_input['name'].strip()
-            chosen=[user_input['device']] if old else list(dict.fromkeys(user_input.get('devices',[])))
-            location=user_input['location']
-            radius=user_input['radius']
+            name=user_input['Sensorname'].strip()
+            chosen=[user_input['Gerät']] if old else list(dict.fromkeys(user_input.get('Geräte',[])))
+            location=user_input['Standort und Radius']
+            radius=location.get('radius')
             if not name or len(name)>100 or not chosen or not set(chosen)<=set(devices) or not valid_location(location) or not valid_number(radius,1,100000):
                 errors['base']='invalid_fence'
             else:
@@ -275,22 +275,21 @@ class FindMyOptions(config_entries.OptionsFlow):
                 return self.async_create_entry(title='',data={**entry.options,'geofences':fences})
         first=next(iter(devices))
         center={'latitude':old.get('latitude',self.hass.config.latitude),
-                'longitude':old.get('longitude',self.hass.config.longitude)}
+                'longitude':old.get('longitude',self.hass.config.longitude),
+                'radius':old.get('radius',200)}
         fields={
-            vol.Required('name',default=old.get('name','Radius')):str,
-            vol.Required('location',default=center):selector.LocationSelector(selector.LocationSelectorConfig(radius=False)),
-            vol.Required('radius',default=old.get('radius',200)):selector.NumberSelector(
-                selector.NumberSelectorConfig(min=1,max=100000,step=1,unit_of_measurement='m',mode=selector.NumberSelectorMode.BOX))}
+            vol.Required('Sensorname',default=old.get('name','Radius')):str,
+            vol.Required('Standort und Radius',default=center):selector.LocationSelector(selector.LocationSelectorConfig(radius=True))}
         device_choices=[{'value':key,'label':name} for key,name in devices.items()]
         if old:
-            fields[vol.Required('device',default=old.get('device',first))]=choice(device_choices)
-            fields[vol.Optional('remove',default=False)]=bool
+            fields[vol.Required('Gerät',default=old.get('device',first))]=choice(device_choices)
+            fields[vol.Optional('Sensor löschen',default=False)]=bool
         else:
-            fields[vol.Required('devices',default=[first])]=vol.All(choice(device_choices,True),vol.Length(min=1))
+            fields[vol.Required('Geräte',default=[first])]=vol.All(choice(device_choices,True),vol.Length(min=1))
         return self.async_show_form(step_id='geofence_edit',data_schema=vol.Schema(fields),errors=errors)
 
     async def async_step_interval(self,user_input=None):
         if user_input is not None:
-            return self.async_create_entry(title='',data={**self.config_entry.options,**user_input})
+            return self.async_create_entry(title='',data={**self.config_entry.options,'interval':user_input['Abfrageintervall (Sekunden)']})
         return self.async_show_form(step_id='interval',data_schema=vol.Schema({
-            vol.Required('interval',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
+            vol.Required('Abfrageintervall (Sekunden)',default=self.config_entry.options.get('interval',self.config_entry.data.get('interval',30))):vol.All(vol.Coerce(int),vol.Range(min=30,max=1800))}))
