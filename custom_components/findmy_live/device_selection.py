@@ -13,3 +13,15 @@ def add_devices(data, options, requested, discovered):
     result = dict(options)
     result['added_devices'] = list(dict.fromkeys([*options.get('added_devices', []), *requested]))
     return result
+
+def device_inventory(discovered):
+    """Only device metadata; never positions, credentials or session tokens."""
+    return {key: {'name': str(point.name)[:100], 'kind': str(point.kind)[:100]}
+            for key, point in discovered.items()}
+
+def saved_inventory(data, options):
+    return {**data.get('device_inventory', {}), **options.get('device_inventory', {})}
+
+def available_inventory(data, options, inventory):
+    selected = set(selected_devices(data, options))
+    return {key: item for key, item in inventory.items() if key not in selected}
