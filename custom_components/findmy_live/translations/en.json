@@ -83,7 +83,9 @@
         "menu_options": {
           "add_devices": "Add more devices",
           "interval": "Location polling interval",
-          "import_airtag": "Import AirTag report (manual)"
+          "import_airtag": "Import AirTag report (manual)",
+          "geofences": "Manage radius sensors",
+          "airtag_update": "Update AirTag report"
         }
       },
       "airtag_update": {
@@ -123,6 +125,24 @@
         "data": {
           "devices": "Additional devices"
         }
+      },
+      "geofences": {
+        "title": "Radius sensors",
+        "description": "Choose + to add or select an existing sensor to edit.",
+        "data": {
+          "target": "Radius sensor (+ = new)"
+        }
+      },
+      "geofence_edit": {
+        "title": "Configure radius sensor",
+        "description": "Select the center on the map. The sensor is on inside the radius and off outside. Missing or stale locations are unavailable. Distance uses the reported position.",
+        "data": {
+          "name": "Sensor name",
+          "device": "Device",
+          "location": "Center on map",
+          "radius": "Radius in meters",
+          "remove": "Delete this sensor"
+        }
       }
     },
     "error": {
@@ -130,14 +150,16 @@
       "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
       "older_report": "This report is not newer than the existing report.",
       "invalid_devices": "Choose at least one available device.",
-      "too_many_tags": "At most 100 manual AirTag entries per account."
+      "too_many_tags": "At most 100 manual AirTag entries per account.",
+      "invalid_fence": "Enter a valid name, device, center and radius of 1–100,000 m."
     },
     "abort": {
       "all_devices_selected": "All available devices are already selected for automatic setup.",
       "reconnect_required": "Reconnect the Apple account first.",
       "discovery_failed": "Could not load devices. Check the Apple connection.",
       "no_new_devices": "Apple currently reports no additional available devices.",
-      "no_cached_devices": "No additional known devices saved. Reconnect Apple to discover more devices."
+      "no_cached_devices": "No additional known devices saved. Reconnect Apple to discover more devices.",
+      "no_fence_devices": "No configured devices available yet. Check the integration or start Demo."
     }
   },
   "entity": {
