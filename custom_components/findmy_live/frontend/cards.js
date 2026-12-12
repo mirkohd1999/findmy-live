@@ -1,5 +1,5 @@
 // FindMy Live dashboard cards. Reuse our own map panel; no additional libraries.
-import './panel-r8.js?v=0.3.0.dev15';
+import './panel-r8.js?v=0.3.0.dev20';
 
 const Panel=customElements.get('findmy-live-panel-r8');
 const texts={
@@ -28,8 +28,8 @@ class FindMyCard extends Panel{
   static getConfigElement(){const e=document.createElement('findmy-live-card-editor');e.mode=this.mode;return e;}
   static getStubConfig(hass){return this.mode==='device'?{entity:trackers(hass)[0]?.entity_id||''}:this.mode==='map'?{height:360,show_details:true}:{};}
   setConfig(config){
-    if(!config||typeof config!=='object')throw new Error('Invalid card configuration');
-    if(config.entities!==undefined&&(!Array.isArray(config.entities)||config.entities.some(x=>typeof x!=='string')))throw new Error('Invalid entities');
+    if(!config||typeof config!=='object')throw new Error('Ungültige Kartenkonfiguration');
+    if(config.entities!==undefined&&(!Array.isArray(config.entities)||config.entities.some(x=>typeof x!=='string')))throw new Error('Ungültige Entitäten');
     this.config={...config};this.signature='';
     this.style.setProperty('--findmy-map-height',Math.max(200,Math.min(800,Number(config.height)||360))+'px');
     if(this.built)this.update(true);
@@ -125,5 +125,5 @@ if(!customElements.get('findmy-live-card-editor'))customElements.define('findmy-
 for(const [type,cls,mode] of [['findmy-live-map-card',MapCard,'map'],['findmy-live-devices-card',DevicesCard,'devices'],['findmy-live-device-card',DeviceCard,'device']]){
   if(!customElements.get(type))customElements.define(type,cls);
   window.customCards=window.customCards||[];
-  if(!window.customCards.some(card=>card.type===type))window.customCards.push({type,name:texts[mode][1],description:texts[mode][0],preview:true,documentationURL:'https://github.com/mirkohd1999/findmy-live/tree/native-client'});
+  if(!window.customCards.some(card=>card.type===type))window.customCards.push({type,name:texts[mode][1],description:texts[mode][1],preview:true,documentationURL:'https://github.com/mirkohd1999/findmy-live/tree/native-client'});
 }
