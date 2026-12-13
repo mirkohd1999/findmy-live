@@ -337,12 +337,13 @@ class FindMyOptions(config_entries.OptionsFlow):
             self.inventory=saved_inventory(entry.data,entry.options)
             self.cached_only=True
             client=runtime_clients(self.hass).get(entry.data['storage_id'])
-            if client is not None:
+            if client is not None and not entry.data.get('security_paused'):
                 try:
-                    discovered=await client.read()
-                except Exception:
-                    # Configuration can still use previously known device IDs.
-                    pass
+                    discovered=await client.read(locate=False)
+                except Exception as exc:
+                    from .polling_safety import security_failure, pause
+                    if security_failure(exc):
+                        pause(self.hass,entry)
                 else:
                     self.inventory=device_inventory(discovered)
                     self.cached_only=False
