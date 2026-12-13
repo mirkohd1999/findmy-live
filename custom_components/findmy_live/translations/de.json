@@ -95,14 +95,16 @@
       "init": {
         "title": "FindMy Live konfigurieren",
         "menu_options": {
-          "interval": "Standort-Abfrageintervall",
+          "interval": "GPS- und Akku-Abfrageintervalle",
           "geofences": "Radius-Sensoren verwalten"
         }
       },
       "interval": {
-        "title": "Aktualisierung einstellen",
+        "title": "Abfrageintervalle einstellen",
+        "description": "30 bis 7200 Sekunden (120 Minuten). Apple liefert beide Werte gemeinsam; die kürzere Einstellung bestimmt die Serverabfrage.",
         "data": {
-          "Abfrageintervall (Sekunden)": "Abfrageintervall (30–1800 Sekunden)"
+          "GPS-Abfrageintervall (Sekunden)": "GPS-Abfrageintervall (Sekunden)",
+          "Akku-Abfrageintervall (Sekunden)": "Akku-Abfrageintervall (Sekunden)"
         }
       },
       "geofences": {
