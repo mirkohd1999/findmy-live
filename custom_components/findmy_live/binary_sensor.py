@@ -85,8 +85,8 @@ class RadiusSensor(CoordinatorEntity, BinarySensorEntity):
         if not self.coordinator.last_update_success:
             return None,None
         point = (self.coordinator.data or {}).get(self.fence['device'])
-        interval = self.coordinator.update_interval
-        max_age = max(900,2*interval.total_seconds()) if interval else 900
+        gps_seconds = self.coordinator.intervals()[0] if hasattr(self.coordinator,'intervals') else 30
+        max_age = max(900,2*gps_seconds)
         return evaluate(point,self.fence,max_age=max_age)
 
     @property
@@ -139,7 +139,7 @@ class IndependentRadiusSensor(BinarySensorEntity):
             registered = registry.async_get(entity_id)
             source = hass.config_entries.async_get_entry(registered.config_entry_id) if registered and registered.config_entry_id else None
             if source:
-                interval = source.options.get('interval',source.data.get('interval',30))
+                interval = source.options.get('gps_interval',1200)
                 max_age = max(900,2*interval)
         inside,self._distance = evaluate(point,self.fence,max_age=max_age)
         self._attr_is_on = inside
