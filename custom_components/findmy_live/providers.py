@@ -77,9 +77,9 @@ class Apple:
     async def resend(self):
         await self.run(self.session.request_code)
 
-    async def read(self):
+    async def read(self, locate=True):
         try:
-            devices=await self.run(self.session.locations)
+            devices=await self.run(self.session.locations,locate)
         except SessionExpired:
             raise AuthRequired() from None
         return {item['id']:cloud_position(item['id'],item,item.get('location') if isinstance(item.get('location'),dict) else None) for item in devices}
