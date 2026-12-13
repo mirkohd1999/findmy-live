@@ -8,6 +8,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from .const import DOMAIN, PLATFORMS, VERSION
 from .providers import provider, runtime_clients, remove_client, AuthRequired
 from .coordinator import LiveCoordinator
+from .polling_safety import security_failure, pause
 from .airtag_runtime import remove_reports
 from .dashboard_resources import async_register_cards
 from .device_selection import selected_devices
@@ -28,6 +29,8 @@ async def async_setup(hass, config):
 
 async def async_setup_entry(hass,entry):
     # Retry registration on install/reload, even when Apple needs reauth.
+    if entry.data.get('security_paused'):
+        raise ConfigEntryAuthFailed('Apple-Abfragen pausiert; manuelle Anmeldung erforderlich')
     await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     if entry.data.get('mode') == 'geofences':
         await hass.config_entries.async_forward_entry_setups(entry, ['binary_sensor'])
