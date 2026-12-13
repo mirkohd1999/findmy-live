@@ -49,7 +49,7 @@ async def async_setup_entry(hass, entry):
         raise ConfigEntryAuthFailed('Please reconnect Apple account') from None
     except Exception as exc:
         await client.close()
-        if security_failure(exc):
+        if security_failure(exc) or (not authenticated and entry.data['mode'] in ('cloud','airtag')):
             pause(hass,entry)
             raise ConfigEntryAuthFailed('Apple-Abfragen pausiert') from None
         raise ConfigEntryNotReady('FindMy provider unavailable') from None
