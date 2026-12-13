@@ -1,7 +1,7 @@
 """Conservative polling defaults and security stop classification."""
 def intervals(entry):
     return tuple(max(30,min(7200,int(entry.options.get(key,default))))
-                 for key,default in (('gps_interval',1200),('battery_interval',1800)))
+                 for key,default in (('gps_interval',1200),('battery_interval',30)))
 
 def security_failure(exc):
     pending=[exc]
