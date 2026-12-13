@@ -25,8 +25,20 @@ class LiveCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         if self.entry.data.get('security_paused'):
             raise ConfigEntryAuthFailed('Apple requests paused; manual sign-in required')
+        now = monotonic()
+        gps_interval, battery_interval = self.intervals()
+        gps_due = self._last_gps is None or now - self._last_gps >= gps_interval
+        battery_due = self._last_battery is None or now - self._last_battery >= battery_interval
+        cloud = self.entry.data.get('mode') in ('cloud','apple')
+        if not cloud and self.entry.data.get('mode') == 'airtag':
+            battery_due = False
+        if not gps_due and not battery_due and self.last_update_success and self.entry.data.get('mode') not in ('airtag_import','apple'):
+            return dict(self.data or {})
         try:
-            incoming = await self.client.read()
+            if cloud:
+                incoming = await self.client.read(locate=gps_due)
+            else:
+                incoming = await self.client.read()
         except Exception as exc:
             if security_failure(exc):
                 pause(self.hass,self.entry)
@@ -36,14 +48,10 @@ class LiveCoordinator(DataUpdateCoordinator):
             incoming = {k:v for k,v in incoming.items() if k in self.selected}
         incoming.update(visible_tags(self.entry.options.get('imported_airtags',{}), reports(self.hass,self.entry.entry_id)))
         result = dict(self.data or {})
-        now = monotonic()
-        gps_interval, battery_interval = self.intervals()
-        gps_due = self._last_gps is None or now - self._last_gps >= gps_interval
-        battery_due = self._last_battery is None or now - self._last_battery >= battery_interval
         if gps_due:
-            self._last_gps = now
+            self._last_gps = monotonic()
         if battery_due:
-            self._last_battery = now
+            self._last_battery = monotonic()
         names = self.entry.options.get('device_names', self.entry.data.get('device_names', {}))
         for k, point in incoming.items():
             if names.get(k):
