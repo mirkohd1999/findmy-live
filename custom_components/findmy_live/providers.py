@@ -70,11 +70,11 @@ class Cloud:
             return not self.api.requires_2fa
         return await self.run(verify)
 
-    def _read(self):
+    def _read(self, locate=True):
         if self.api.requires_2fa:
             raise AuthRequired()
         manager = self.api.devices
-        manager.refresh(locate=True)
+        manager.refresh(locate=locate)
         result = {}
         for dev in manager:
             # Manager iteration returns AppleDevice objects in supported library versions.
@@ -83,13 +83,13 @@ class Cloud:
             status = dev.status(['id', 'name', 'deviceDisplayName', 'batteryLevel'])
             key = status.get('id')
             if key:
-                result[str(key)] = cloud_position(key, status, dev.location)
+                result[str(key)] = cloud_position(key, status, dev.location if locate else None)
         return result
 
-    async def read(self):
+    async def read(self, locate=True):
         from pyicloud.exceptions import PyiCloudAuthRequiredException, PyiCloudFailedLoginException
         try:
-            return await self.run(self._read)
+            return await self.run(self._read, locate)
         except (PyiCloudAuthRequiredException, PyiCloudFailedLoginException) as exc:
             raise AuthRequired() from exc
 
