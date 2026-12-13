@@ -1,3 +1,3 @@
 DOMAIN = 'findmy_live'
-VERSION = '0.2.0b13'
+VERSION = '0.2.0b14'
 PLATFORMS = ['device_tracker', 'button', 'sensor', 'binary_sensor']
