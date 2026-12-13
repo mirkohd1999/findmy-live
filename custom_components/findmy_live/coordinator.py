@@ -6,6 +6,7 @@ import logging
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from .providers import AuthRequired
+from .polling_safety import intervals, security_failure, pause
 
 class LiveCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, client):
@@ -17,17 +18,17 @@ class LiveCoordinator(DataUpdateCoordinator):
                          config_entry=entry, update_interval=timedelta(seconds=min(self.intervals())))
 
     def intervals(self):
-        """Use the old interval as the default for existing installations."""
-        old = self.entry.options.get('interval', self.entry.data.get('interval', 30))
-        return tuple(max(30, min(7200, int(self.entry.options.get(key, old))))
-                     for key in ('gps_interval', 'battery_interval'))
+        return intervals(self.entry)
 
     async def _async_update_data(self):
+        if self.entry.data.get('security_paused'):
+            raise ConfigEntryAuthFailed('Apple requests paused; manual sign-in required')
         try:
             incoming = await self.client.read()
-        except AuthRequired as exc:
-            raise ConfigEntryAuthFailed('Apple sign-in expired') from exc
-        except Exception:
+        except Exception as exc:
+            if security_failure(exc):
+                pause(self.hass,self.entry)
+                raise ConfigEntryAuthFailed('Apple requests paused; manual sign-in required') from None
             raise UpdateFailed('Location provider unavailable') from None
         if self.selected:
             incoming = {k:v for k,v in incoming.items() if k in self.selected}
@@ -58,9 +59,13 @@ class LiveCoordinator(DataUpdateCoordinator):
         return result
 
     async def ring(self,key):
+        if self.entry.data.get('security_paused'):
+            raise HomeAssistantError('Apple-Abfragen pausiert')
         if key not in self.data or not self.data[key].sound:
             raise HomeAssistantError('Sound is not supported for this device')
         try:
             await self.client.ring(key)
-        except Exception:
+        except Exception as exc:
+            if security_failure(exc):
+                pause(self.hass,self.entry)
             raise HomeAssistantError('Apple did not accept the sound request') from None
