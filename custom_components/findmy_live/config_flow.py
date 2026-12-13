@@ -6,6 +6,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 from .const import DOMAIN
+from .polling_safety import intervals
 from .geofence import valid_location, valid_number
 from .diagnostics import classify
 from .privacy import safe_entry_data, without_passwords
@@ -185,6 +186,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         cache[storage_id]=self.client
         self.client=None
         self.data=safe_entry_data(self.data)
+        self.data['security_paused']=False
         if getattr(self,'reauth',False):
             return self.async_update_reload_and_abort(self._get_reauth_entry(),data=safe_entry_data(self.data))
         return self.async_create_entry(title='FindMy Live – Apple',data=safe_entry_data(self.data))
@@ -304,12 +306,12 @@ class FindMyOptions(config_entries.OptionsFlow):
                 'gps_interval': user_input['GPS-Abfrageintervall (Sekunden)'],
                 'battery_interval': user_input['Akku-Abfrageintervall (Sekunden)'],
             })
-        previous = entry.options.get('interval', entry.data.get('interval', 30))
+        gps_default, battery_default = intervals(entry)
         return self.async_show_form(step_id='interval', data_schema=vol.Schema({
             vol.Required('GPS-Abfrageintervall (Sekunden)',
-                         default=entry.options.get('gps_interval', previous)):
+                         default=gps_default):
                 vol.All(vol.Coerce(int), vol.Range(min=30, max=7200)),
             vol.Required('Akku-Abfrageintervall (Sekunden)',
-                         default=entry.options.get('battery_interval', previous)):
+                         default=battery_default):
                 vol.All(vol.Coerce(int), vol.Range(min=30, max=7200)),
         }))
