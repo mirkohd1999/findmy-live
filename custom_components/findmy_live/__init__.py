@@ -9,6 +9,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from .const import DOMAIN, PLATFORMS, VERSION
 from .providers import provider, AuthRequired, pending_clients
 from .coordinator import LiveCoordinator
+from .polling_safety import security_failure, pause
 from .privacy import safe_entry_data
 from .dashboard_resources import async_register_cards
 
@@ -27,6 +28,8 @@ async def async_setup(hass, config):
     return True
 
 async def async_setup_entry(hass, entry):
+    if entry.data.get('security_paused'):
+        raise ConfigEntryAuthFailed('Apple-Abfragen pausiert; manuelle Anmeldung erforderlich')
     await async_register_cards(hass, f'/findmy_live_assets/cards.js?v={VERSION}')
     client = pending_clients(hass).pop(entry.data.get('storage_id'),None)
     authenticated = client is not None
@@ -41,10 +44,14 @@ async def async_setup_entry(hass, entry):
         coordinator = LiveCoordinator(hass, entry, client)
         await coordinator.async_config_entry_first_refresh()
     except (AuthRequired, ConfigEntryAuthFailed):
+        pause(hass,entry)
         await client.close()
         raise ConfigEntryAuthFailed('Please reconnect Apple account') from None
-    except Exception:
+    except Exception as exc:
         await client.close()
+        if security_failure(exc):
+            pause(hass,entry)
+            raise ConfigEntryAuthFailed('Apple-Abfragen pausiert') from None
         raise ConfigEntryNotReady('FindMy provider unavailable') from None
     entry.runtime_data = coordinator
     data = hass.data.setdefault(DOMAIN, {'entries':set(),'static':False})
