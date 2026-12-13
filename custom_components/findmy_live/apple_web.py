@@ -154,11 +154,11 @@ class WebSession:
             raise AppleError('device_service')
         return result
 
-    def locations(self):
-        body={'clientContext':{'appName':'iCloud Find (Web)','appVersion':'2.0','apiVersion':'3.0','deviceListVersion':1,'fmly':self.family,'timezone':'UTC','inactiveTime':0,'shouldLocate':True,'selectedDevice':'all'}}
+    def locations(self, locate=True):
+        body={'clientContext':{'appName':'iCloud Find (Web)','appVersion':'2.0','apiVersion':'3.0','deviceListVersion':1,'fmly':self.family,'timezone':'UTC','inactiveTime':0,'shouldLocate':locate,'selectedDevice':'all'}}
         if self.context is not None:
             body['serverContext']=self.context
-            body['isUpdatingAllLocations']=True
+            body['isUpdatingAllLocations']=locate
         data=self.fmip('refreshClient' if self.context else 'initClient',body)
         self.context=data.get('serverContext',self.context)
         content=data.get('content')
