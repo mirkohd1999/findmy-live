@@ -1,3 +1,10 @@
+## 0.2.0b14
+- Independent GPS and battery intervals (30–7200 seconds); defaults GPS 1200 seconds, battery 30 seconds. Explicitly configured values retained.
+- Battery-only refresh requests do not explicitly request a new location. Apple can still return both values.
+- Persist a security pause on recognized authentication errors and rate limits; require manual recovery and notify Home Assistant users.
+- Use GPS interval for radius freshness checks.
+- Live Apple testing is still pending; account lockout prevention is not guaranteed.
+
 ## 0.2.0b13
 - Create, update and remove radius sensors live when options are saved; do not unload Apple devices or reauthenticate.
 - Preserve sensor IDs and existing radius configurations. Apply polling interval changes without reconnecting.
