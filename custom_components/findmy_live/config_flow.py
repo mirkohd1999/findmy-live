@@ -6,6 +6,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 from .const import DOMAIN
+from .polling_safety import intervals
 from .providers import eligible, Apple, ImportedAirTag, runtime_clients
 from .airtag_report import import_export, ReportError
 from .apple_web import AppleError
@@ -181,6 +182,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # Persist only selected aliases and ordinary settings, not authentication.
         data={key:self.settings[key] for key in ('mode','storage_id','interval','family','selected','device_names','device_inventory') if key in self.settings}
         data['device_names']={key:names[key] for key in keys if names.get(key)}
+        data['security_paused']=False
         if data['mode']=='local':
             return self.async_create_entry(title='FindMy Live – HA GPS',data=data)
         cache=runtime_clients(self.hass)
@@ -317,13 +319,13 @@ class FindMyOptions(config_entries.OptionsFlow):
                 'gps_interval': user_input['GPS-Abfrageintervall (Sekunden)'],
                 'battery_interval': user_input['Akku-Abfrageintervall (Sekunden)'],
             })
-        previous = entry.options.get('interval', entry.data.get('interval', 30))
+        gps_default, battery_default = intervals(entry)
         return self.async_show_form(step_id='interval', data_schema=vol.Schema({
             vol.Required('GPS-Abfrageintervall (Sekunden)',
-                         default=entry.options.get('gps_interval', previous)):
+                         default=gps_default):
                 vol.All(vol.Coerce(int), vol.Range(min=30, max=7200)),
             vol.Required('Akku-Abfrageintervall (Sekunden)',
-                         default=entry.options.get('battery_interval', previous)):
+                         default=battery_default):
                 vol.All(vol.Coerce(int), vol.Range(min=30, max=7200)),
         }))
 
