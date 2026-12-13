@@ -95,14 +95,16 @@
       "init": {
         "title": "Configure FindMy Live",
         "menu_options": {
-          "interval": "Location polling interval",
+          "interval": "GPS and battery update intervals",
           "geofences": "Manage radius sensors"
         }
       },
       "interval": {
-        "title": "Update settings",
+        "title": "Configure update intervals",
+        "description": "30 to 7200 seconds (120 minutes). Apple returns both values together; the shorter interval controls server polling.",
         "data": {
-          "Abfrageintervall (Sekunden)": "Polling interval (30–1800 seconds)"
+          "GPS-Abfrageintervall (Sekunden)": "GPS update interval (seconds)",
+          "Akku-Abfrageintervall (Sekunden)": "Battery update interval (seconds)"
         }
       },
       "geofences": {
