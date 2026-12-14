@@ -1,7 +1,7 @@
 {
   "domain": "findmy_live",
   "name": "FindMy Live",
-  "version": "0.2.0b14",
+  "version": "0.3.0b1",
   "config_flow": true,
   "integration_type": "hub",
   "iot_class": "cloud_polling",
@@ -11,10 +11,7 @@
     "panel_custom",
     "lovelace"
   ],
-  "requirements": [
-    "pyicloud==2026.11.2",
-    "findmy==0.10.2"
-  ],
+  "requirements": [],
   "codeowners": [
     "@mirkohd1999"
   ],

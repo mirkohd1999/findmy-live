@@ -1,5 +1,5 @@
 // FindMy Live dashboard cards. Reuse our own map panel; no additional libraries.
-import './panel-r8.js?v=0.2.0b12';
+import './panel-r8.js?v=0.3.0.dev20';
 
 const Panel=customElements.get('findmy-live-panel-r8');
 const texts={
@@ -125,5 +125,5 @@ if(!customElements.get('findmy-live-card-editor'))customElements.define('findmy-
 for(const [type,cls,mode] of [['findmy-live-map-card',MapCard,'map'],['findmy-live-devices-card',DevicesCard,'devices'],['findmy-live-device-card',DeviceCard,'device']]){
   if(!customElements.get(type))customElements.define(type,cls);
   window.customCards=window.customCards||[];
-  if(!window.customCards.some(card=>card.type===type))window.customCards.push({type,name:texts[mode][1],description:texts[mode][1],preview:true,documentationURL:'https://github.com/mirkohd1999/findmy-live/tree/main'});
+  if(!window.customCards.some(card=>card.type===type))window.customCards.push({type,name:texts[mode][1],description:texts[mode][1],preview:true,documentationURL:'https://github.com/mirkohd1999/findmy-live/tree/native-client'});
 }

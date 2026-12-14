@@ -1,84 +1,139 @@
-## 0.2.0b14
+## 0.3.0b1
+- Replace the legacy Apple adapters with the project-owned native client. No third-party Apple client dependencies.
+- Migrate legacy cloud and demo entries while retaining entry IDs, selected devices, aliases and options; manual Apple sign-in required. Old accessory entries require manual migration, not automatic conversion.
+- Keep authentication state in RAM. Stop on recognized security failures and back off on temporary failures.
+- Experimental: live Apple login and automatic AirTag retrieval remain unverified or unavailable. Do not treat this as a production-ready release.
+
+## 0.3.0.dev22
 - Independent GPS and battery intervals (30–7200 seconds); defaults GPS 1200 seconds, battery 30 seconds. Explicitly configured values retained.
 - Battery-only refresh requests do not explicitly request a new location. Apple can still return both values.
 - Persist a security pause on recognized authentication errors and rate limits; require manual recovery and notify Home Assistant users.
 - Use GPS interval for radius freshness checks.
 - Live Apple testing is still pending; account lockout prevention is not guaranteed.
 
-## 0.2.0b13
+## 0.3.0.dev21
 - Create, update and remove radius sensors live when options are saved; do not unload Apple devices or reauthenticate.
 - Preserve sensor IDs and existing radius configurations. Apply polling interval changes without reconnecting.
-- Hand an already authenticated client to setup in RAM instead of closing it and immediately attempting a second login.
+- Keep device selection and imported-report changes working without unconditional reloads.
 
-## 0.2.0b12
+## 0.3.0.dev20
 - Explicit German settings menu labels and readable field names, even with cached translations.
 - Native location selector displays and edits the radius on the map; multi-device creation retained.
-- Include all three dashboard cards and automatic resource registration in legacy beta. No Apple authentication changes.
+- Retain automatic dashboard resources.
 
-## 0.2.0b11
-- Select multiple devices for a radius and create separate on/off sensors; edit existing sensors individually.
+## 0.3.0.dev19
+- Select multiple devices when creating a radius; each receives an independent binary sensor with the same center and radius. Existing sensors remain individually editable with stable IDs.
 
-## 0.2.0b10
-- Add radius sensor management directly under the account settings gear.
+## 0.3.0.dev18
+- Radius sensor management available directly in each account's settings gear, including creation, editing and removal. Existing sensors retain their entity IDs.
+- Retain the optional separate Radius-Sensoren entry.
 
-# Changelog
+## 0.3.0.dev17
+- Separate Radius-Sensoren configuration entry, created through Add integration / Add entry → FindMy Live → Radius-Sensoren.
+- Create sensors across existing FindMy Live accounts or Demo without a new Apple login. Read existing Home Assistant tracker states every 30 seconds; no additional Apple requests.
+- Existing radius sensors remain editable in their original account entry to preserve entity IDs and automations. No automatic migration or deletion.
 
-## 0.2.0b9 – Dashboard r8
-- Apply the new flat dashboard to the legacy beta as well.
-- Preserve existing login and polling behavior.
-- Add help, settings shortcut and coordinate display; no additional geocoding service.
+## 0.3.0.dev16
+- Configure multiple geofence binary sensors through the integration options: device, map center and radius (1–100,000 m).
+- On inside, off outside; missing/stale positions or failed updates are unavailable. Freshness limit is the greater of 15 minutes or twice the polling interval.
+- Edit or remove individual sensors; distance in meters and radius exposed as attributes. Works with Demo and existing authorized locations; no extra Apple requests.
+
+## 0.3.0.dev15
+- Register dashboard cards on integration setup and entry setup/reload.
+- Serialize registration and update the existing resource instead of adding duplicates.
+- Delayed frontend loader for read-only YAML resources or storage registration failure.
+
+# Native development
+
+## 0.3.0.dev14
+- Six distinct fixed fictional demo device locations with model-specific icons and sample battery values.
+- Retain original demo IDs; refresh timestamps only, never move demo markers.
+- No real Apple calls or sound commands; add three offline fixture tests.
 
 
-## 0.2.0b8 – Polling interval
-- Default Apple device polling every 30 seconds; configurable from 30 to 1800 seconds.
+## 0.3.0.dev13
+- Reuse the active Apple session for device additions.
+- Allow adding previously discovered devices from non-credential metadata even when the session is unavailable.
+- Keep existing selections and settings; new locations still require valid authentication.
+
+
+## 0.3.0.dev12
+- Register cards as Lovelace storage resources instead of general frontend scripts.
+- Load existing resources before writing; update only the FindMy Live module, never replace unrelated resources.
+- Preserve YAML resources and provide manual registration fallback; tracking setup remains independent of resource registration failures.
+
+
+## 0.3.0.dev11
+- Add three own Lovelace cards (map, device overview, individual device) with graphical editors.
+- Register frontend module automatically; manual dashboard resource fallback documented.
+- Use existing HA states and services without extra Apple polling or dependencies.
+- Live Home Assistant card-picker and browser validation pending.
+
+
+## 0.3.0.dev10
+- Match the flat dashboard design: continuous device sidebar, full-width map, compact controls and detail footer.
+- Add working help dialog and link to integration settings; show actual coordinates rather than guessed addresses.
+- Versioned r8 module; no provider or authentication changes.
+
+
+## 0.3.0.dev9
+- Restore manual authorized AirTag report import in the Apple account options menu.
+- Keep Demo/Apple as the two initial choices. Add or update imported AirTags on the existing map.
+- Store only name and generated ID in options; decrypted points in RAM, unknown until reimport after restart.
+- Automatic accessory discovery and worldwide network fetch remain unimplemented; no Apple client dependencies added.
+
+
+## 0.3.0.dev8
+- Restyle dashboard using native Home Assistant theme variables and responsive layout.
+- Device cards with model icons, battery bars and report timestamps; clear selected-device detail bar.
+- Floating zoom and center controls, device count, and refresh progress.
+- Keep OpenStreetMap and existing location logic; new r7 module avoids stale custom elements.
+- No additional libraries or geocoding service. Browser validation pending.
+
+
+## 0.3.0.dev7
+- Add previously skipped or newly discovered Apple devices from the options menu.
+- Preserve configured devices, aliases, and polling preferences; add new device IDs without storing credentials.
+- No automatic AirTag discovery; live Home Assistant validation pending.
+
+
+## 0.3.0.dev6
+- Default device polling every 30 seconds; configurable from 30 to 1800 seconds.
 - Preserve existing polling preferences and clamp scheduler bounds.
-- Apple report cadence may differ; legacy provider dependencies unchanged.
+- Apple report cadence may differ; manual AirTag imports do not become live reports.
 
 
-## 0.2.0b7 – Simpler setup
-- Start with Demo or all Apple devices; select discovered devices after login.
-- Automatic default polling interval, optional device names on one page, no separate family setting during setup.
-- Retain previous device selection on reauthentication if available.
-- Existing AirTag entries remain supported; new manual AirTag imports are hidden from the simplified wizard. Automatic AirTag discovery remains unavailable.
+## 0.3.0.dev5
+- Simplify entry setup to Demo or Apple; discover devices after login.
+- Preselect discovered devices, automatic 120-second default interval, optional names on one page.
+- Preserve existing selection during reauthentication when possible.
+- Existing manual AirTag imports and local GPS entries remain usable; no new entry creation for these modes in the simplified wizard. Automatic AirTag discovery remains unavailable.
 
 
-## 0.2.0b6 – Map loading and device names
-- Add individual device names during setup and accessory import.
-- Register a new versioned map module and component to avoid stale offline-grid panels.
-- Add explicit tile layers, timeout and reload handling. Browser validation pending.
-- Apple provider dependencies and login behavior unchanged in this legacy beta.
+## 0.3.0.dev4
+- Add per-device display names during Apple and HA GPS setup.
+- Use aliases in map markers and newly created devices.
+- New versioned map module and custom-element name to avoid stale offline-grid panels.
+- Explicit tile layers, timeout and reload handling. Live browser verification pending.
 
 
-## 0.2.0b5 – OpenStreetMap only
-- OpenStreetMap loads automatically without a key or provider selection.
-- Remove Google Maps integration and clear old browser-stored map preferences and keys.
-- Reuse visible map tiles across updates and provide a map reload control and load-error notices.
-- Preserve Beta 4 Apple password storage protections; live Home Assistant testing pending.
+## 0.3.0.dev3
+- Add independent offline encrypted AirTag report decoder and authorized GUI import/update.
+- Preserve original observation time and keep keys/reports out of config entries.
+- Use existing Home Assistant cryptography primitives.
+- No automatic Apple accessory key export, network report retrieval, or AirTag sound. Live validation pending.
 
 
-## 0.2.0b4 – Password storage and map settings
-- Remove Apple passwords from new and migrated configuration entries, including nested account exports.
-- Resume iCloud from its local session without a saved password; reauthentication when required.
-- Add selectable map provider, Google road/satellite/hybrid and visible map-load errors.
-- Google Maps requires a restricted browser API key; real HA and Google testing outstanding.
+## 0.3.0.dev2
+- Experimental own Apple web sign-in, SRP, trusted-device verification and Find My device requests.
+- RAM-only session handoff and reauthentication after restart.
+- Device selection and sound request GUI; no extra runtime packages.
+- Offline protocol tests; live Apple/HA validation and cryptographic review outstanding.
+- No AirTag report client or beta release.
 
 
-## 0.2.0b3 – Login diagnostics
-- Do not treat every failed Apple login as a wrong password.
-- Log only exception class and numeric HTTP/Apple error codes, including wrapped errors.
-- Distinguish rate limiting and service errors from unconfirmed authentication failures.
-
-
-## 0.2.0b2 – Apple sign-in fixes
-- Handle unsuccessful 2FA delivery and explicitly request a fresh challenge.
-- Separate verification and device-load errors; log sanitized exception classes.
-- Preserve a stable client identity and close partially initialized sessions.
-- Real Apple account verification still outstanding.
-
-
-## 0.2.0b1 – First public beta
-- Direct Apple login with code-based two-factor authentication.
-- Authorized accessory import and Find My report polling.
-- Independent sidebar map, battery sensors and supported-device sound buttons.
-- German/English config flow, HACS metadata and GitHub Actions checks.
-- No automatic migration from the 0.1 prototype. Real-account tests outstanding.
+## 0.3.0.dev1
+- Standalone foundation with no additional runtime packages.
+- Demo and optional HA GPS source.
+- Native Apple authentication, 2FA, AirTag reports and sound are not implemented.
+- No migration from previous beta; test separately.

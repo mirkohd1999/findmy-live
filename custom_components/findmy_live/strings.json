@@ -2,92 +2,78 @@
   "config": {
     "step": {
       "user": {
-        "title": "Welcome to FindMy Live",
-        "description": "Choose demo or all Apple devices. After sign-in, choose the available devices you want. AirTags cannot be discovered automatically.",
+        "title": "FindMy Live – native development",
+        "description": "Choose Demo, Apple devices, or separate radius sensor management. Radius sensors use existing devices without a separate Apple login.",
         "data": {
-          "mode": "Device type"
+          "mode": "Source"
+        }
+      },
+      "local": {
+        "title": "Choose local GPS sources",
+        "description": "Select existing device trackers. No Apple sign-in is performed.",
+        "data": {
+          "selected": "GPS entities",
+          "interval": "Update interval (seconds)"
         }
       },
       "login": {
-        "title": "Connect Apple account",
-        "description": "Your Apple password and verification code are not saved to the configuration entry. Account address and sensitive session data stay local. Sign in again when the session expires.",
+        "title": "Connect Apple account (experimental)",
+        "description": "Email and password are processed in RAM for sign-in. Session remains in RAM. Reauthenticate after a full restart. Never share credentials in issue reports.",
         "data": {
           "email": "Apple Account",
           "password": "Password"
         }
       },
-      "method": {
-        "title": "Verification method",
-        "data": {
-          "method": "Trusted device or SMS"
-        }
-      },
       "code": {
         "title": "Two-factor verification",
-        "description": "Enter the six-digit Apple code. If no code arrives, select Request a new code and leave the code field empty.",
+        "description": "Enter the six-digit code from a trusted Apple device. Request a new code only when needed.",
         "data": {
           "code": "Verification code",
           "resend": "Request a new code"
         }
       },
       "devices": {
-        "title": "Select devices",
+        "title": "Select Apple devices",
         "data": {
-          "devices": "Devices",
+          "selected": "Devices",
           "rename": "Set custom device names (optional)"
         },
-        "description": "Choose the devices you want to use. Available devices are preselected on initial setup."
+        "description": "Choose the devices to use in Home Assistant. Available devices are preselected on initial setup."
       },
-      "accessory": {
-        "title": "Import your own AirTag",
-        "description": "Paste an already authorized FindMy.py accessory export. This information is secret. Apple does not support automatic AirTag import.",
+      "airtag_import": {
+        "title": "Import your AirTag report",
+        "description": "Paste an authorized encrypted report export with its matching private key. See the project documentation for the format. No automatic Apple fetch. Keys are not saved to the configuration entry.",
         "data": {
-          "accessory": "Accessory JSON contents",
-          "authorized": "I am authorized to locate this accessory",
-          "another": "Add another accessory",
-          "name": "Custom device name (optional)"
+          "name": "Device name",
+          "report": "Report export (JSON)",
+          "authorized": "I am authorized to locate this accessory"
         }
       },
       "device_name": {
         "title": "Name your devices",
-        "description": "Change display names if desired or keep the suggested names.",
+        "description": "Change display names if desired, or keep the suggested names.",
         "data": {
           "name": "Display name"
         }
       }
     },
     "error": {
-      "cannot_connect": "Connection failed. Check your account and network.",
-      "unsupported_auth": "This authentication method is not supported yet.",
-      "invalid_code": "Invalid code or Apple unavailable.",
-      "invalid_accessory": "Invalid accessory export or authorization missing.",
-      "invalid_auth": "Apple rejected the sign-in. Use your normal Apple Account password.",
-      "account_locked": "Apple has locked the account. Check account.apple.com.",
-      "accept_terms": "Sign in at icloud.com and review pending terms.",
-      "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
-      "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
-      "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
-      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
-      "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
-      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs.",
-      "invalid_name": "Enter a name between 1 and 100 characters.",
-      "invalid_sources": "Choose at least one available device."
+      "invalid_sources": "Choose available GPS entities.",
+      "apple_failed": "Apple request failed. Check System → Logs for the phase and HTTP status.",
+      "invalid_code": "Enter a six-digit code.",
+      "authorization_required": "Confirm your authorization.",
+      "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
+      "older_report": "This report is not newer than the existing report.",
+      "invalid_name": "Enter a name between 1 and 100 characters."
     },
     "abort": {
-      "already_configured": "Already configured",
-      "no_devices": "No devices found",
-      "unsupported_auth": "This authentication method is not supported yet.",
-      "reauth_successful": "Account reconnected",
-      "wrong_account": "Please use the same Apple account.",
-      "invalid_auth": "Apple rejected the sign-in. Use your normal Apple Account password.",
-      "account_locked": "Apple has locked the account. Check account.apple.com.",
-      "accept_terms": "Sign in at icloud.com and review pending terms.",
-      "fresh_code": "The verification challenge is no longer usable. Select Request a new code.",
-      "code_delivery": "Apple could not send a code. Wait before retrying and select Request a new code.",
-      "verification_failed": "Verification could not be completed. Check Home Assistant logs.",
-      "device_load_failed": "Sign-in completed, but devices could not be loaded. Check Home Assistant logs.",
-      "login_unconfirmed": "Apple sign-in failed; the cause is not confirmed. Check your normal Apple password at icloud.com and FindMy Live logs.",
-      "service_error": "Apple sign-in service returned an error or is rate-limiting requests. Avoid repeated attempts. Check FindMy Live logs."
+      "already_configured": "Already configured.",
+      "no_sources": "No existing GPS trackers are available.",
+      "apple_not_implemented": "Native Apple sign-in is not implemented. No credentials were collected.",
+      "apple_failed": "Apple request failed. Check logs.",
+      "no_devices": "Apple reported no devices.",
+      "wrong_account": "Use the same Apple account.",
+      "reauth_successful": "Reauthentication complete."
     }
   },
   "options": {
@@ -95,16 +81,49 @@
       "init": {
         "title": "Configure FindMy Live",
         "menu_options": {
-          "interval": "GPS and battery update intervals",
-          "geofences": "Manage radius sensors"
+          "add_devices": "Add more devices",
+          "interval": "Location polling interval",
+          "import_airtag": "Import AirTag report (manual)",
+          "geofences": "Manage radius sensors",
+          "airtag_update": "Update AirTag report"
+        }
+      },
+      "airtag_update": {
+        "title": "Import newer AirTag report",
+        "description": "Only newer reports are accepted. Keys are not saved in the configuration entry.",
+        "data": {
+          "report": "Report export (JSON)",
+          "authorized": "I am authorized to locate this accessory"
         }
       },
       "interval": {
-        "title": "Configure update intervals",
-        "description": "30 to 7200 seconds (120 minutes). Apple returns both values together; the shorter interval controls server polling.",
+        "title": "Update settings",
         "data": {
-          "GPS-Abfrageintervall (Sekunden)": "GPS update interval (seconds)",
-          "Akku-Abfrageintervall (Sekunden)": "Battery update interval (seconds)"
+          "Abfrageintervall (Sekunden)": "Polling interval (30–1800 seconds)"
+        }
+      },
+      "add_devices": {
+        "title": "Add more devices",
+        "description": "Choose devices not yet configured. Existing devices are retained.",
+        "data": {
+          "devices": "Additional devices"
+        }
+      },
+      "import_airtag": {
+        "title": "Add or update AirTag",
+        "description": "Only previously authorized encrypted reports with matching keys are supported. No automatic Apple retrieval. Select + for a new AirTag or an existing name. Import again after restart.",
+        "data": {
+          "target": "AirTag (+ = new)",
+          "name": "Display name (optional)",
+          "report": "Encrypted report with key (JSON)",
+          "authorized": "I am authorized to locate this accessory"
+        }
+      },
+      "add_cached_devices": {
+        "title": "Add previously discovered devices",
+        "description": "Apple is currently unavailable. Choose previously discovered devices from the saved list. New locations require a restored Apple connection.",
+        "data": {
+          "devices": "Additional devices"
         }
       },
       "geofences": {
@@ -127,21 +146,31 @@
       }
     },
     "error": {
+      "authorization_required": "Confirm your authorization.",
+      "invalid_report": "Invalid or mismatched report/key, or unsupported format.",
+      "older_report": "This report is not newer than the existing report.",
+      "invalid_devices": "Choose at least one available device.",
+      "too_many_tags": "At most 100 manual AirTag entries per account.",
       "invalid_fence": "Enter a valid name, device, center and radius of 1–100,000 m."
     },
     "abort": {
+      "all_devices_selected": "All available devices are already selected for automatic setup.",
+      "reconnect_required": "Reconnect the Apple account first.",
+      "discovery_failed": "Could not load devices. Check the Apple connection.",
+      "no_new_devices": "Apple currently reports no additional available devices.",
+      "no_cached_devices": "No additional known devices saved. Reconnect Apple to discover more devices.",
       "no_fence_devices": "No configured FindMy Live devices available. Set up an Apple account or Demo first."
     }
   },
   "entity": {
-    "button": {
-      "ring": {
-        "name": "Play sound"
-      }
-    },
     "sensor": {
       "battery": {
         "name": "Battery"
+      }
+    },
+    "button": {
+      "ring": {
+        "name": "Play sound"
       }
     }
   }

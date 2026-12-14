@@ -2,92 +2,78 @@
   "config": {
     "step": {
       "user": {
-        "title": "Willkommen bei FindMy Live",
-        "description": "Wähle Demo oder alle Apple-Geräte. Nach der Apple-Anmeldung wählst du die gewünschten verfügbaren Geräte. AirTags können nicht automatisch erkannt werden.",
+        "title": "FindMy Live – Eigenentwicklung",
+        "description": "Wähle Demo, Apple-Geräte oder die separate Verwaltung der Radius-Sensoren. Radius-Sensoren verwenden bereits eingerichtete Geräte und benötigen keine eigene Apple-Anmeldung.",
         "data": {
-          "mode": "Gerätetyp"
+          "mode": "Quelle"
+        }
+      },
+      "local": {
+        "title": "Lokale GPS-Quellen auswählen",
+        "description": "Vorhandene Standortentitäten auswählen. Es erfolgt keine Apple-Anmeldung.",
+        "data": {
+          "selected": "GPS-Entitäten",
+          "interval": "Aktualisierungsintervall (Sekunden)"
         }
       },
       "login": {
-        "title": "Apple-Account verbinden",
-        "description": "Das Apple-Passwort und der Bestätigungscode werden nicht im Konfigurationseintrag gespeichert. Die Account-Adresse und vertrauliche Sitzungsdaten bleiben lokal erhalten. Nach Ablauf der Sitzung erneut anmelden.",
+        "title": "Apple-Account verbinden (experimentell)",
+        "description": "E-Mail und Passwort werden nur für den Anmeldevorgang im RAM verarbeitet. Die Sitzung bleibt im RAM. Nach einem vollständigen Neustart erneut anmelden. Keine echten Zugangsdaten in Fehlermeldungen teilen.",
         "data": {
-          "email": "Apple Account",
+          "email": "Apple-Account",
           "password": "Passwort"
-        }
-      },
-      "method": {
-        "title": "Bestätigungsmethode",
-        "data": {
-          "method": "Vertrauenswürdiges Gerät oder SMS"
         }
       },
       "code": {
         "title": "Zwei-Faktor-Bestätigung",
-        "description": "Gib den sechsstelligen Apple-Code ein. Falls kein Code angekommen ist, wähle Neuen Code anfordern und lasse das Codefeld leer.",
+        "description": "Gib den sechsstelligen Code von einem vertrauenswürdigen Apple-Gerät ein. Bei fehlendem Code nur bei Bedarf erneut anfordern.",
         "data": {
           "code": "Bestätigungscode",
           "resend": "Neuen Code anfordern"
         }
       },
       "devices": {
-        "title": "Geräte auswählen",
+        "title": "Apple-Geräte auswählen",
         "data": {
-          "devices": "Geräte",
+          "selected": "Geräte",
           "rename": "Eigene Gerätenamen vergeben (optional)"
         },
-        "description": "Wähle die Geräte, die du verwenden möchtest. Die verfügbaren Geräte sind bei der ersten Einrichtung vorausgewählt."
+        "description": "Wähle die Geräte, die du in Home Assistant verwenden möchtest. Die verfügbaren Geräte sind bei der ersten Einrichtung vorausgewählt."
       },
-      "accessory": {
-        "title": "Eigenen AirTag importieren",
-        "description": "Füge den Inhalt einer bereits autorisiert exportierten FindMy.py-Zubehördatei ein. Diese Daten sind geheim. Apple unterstützt keinen automatischen AirTag-Import.",
+      "airtag_import": {
+        "title": "Eigenen AirTag-Bericht importieren",
+        "description": "Füge einen bereits autorisiert exportierten verschlüsselten Bericht mit passendem privatem Schlüssel ein. Das Importformat steht in der Projektdokumentation. Kein automatischer Apple-Abruf. Schlüssel werden nicht im Konfigurationseintrag gespeichert.",
         "data": {
-          "accessory": "Zubehördatei (JSON-Inhalt)",
-          "authorized": "Ich bin zur Ortung berechtigt",
-          "another": "Weiteres Zubehör hinzufügen",
-          "name": "Eigener Gerätename (optional)"
+          "name": "Gerätename",
+          "report": "Berichtsexport (JSON)",
+          "authorized": "Ich bin zur Ortung berechtigt"
         }
       },
       "device_name": {
         "title": "Gerätenamen vergeben",
-        "description": "Ändere die Anzeigenamen bei Bedarf oder behalte die vorgeschlagenen Namen.",
+        "description": "Ändere die Anzeigenamen bei Bedarf. Du kannst die vorgeschlagenen Namen behalten.",
         "data": {
           "name": "Anzeigename"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe Account und Netzwerk.",
-      "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
-      "invalid_code": "Code ungültig oder Apple nicht erreichbar.",
-      "invalid_accessory": "Zubehördatei ungültig oder Zustimmung fehlt.",
-      "invalid_auth": "Apple hat die Anmeldung abgelehnt. Verwende das normale Apple-Account-Passwort.",
-      "account_locked": "Apple hat den Account gesperrt. Prüfe deinen Account auf account.apple.com.",
-      "accept_terms": "Bitte melde dich auf icloud.com an und prüfe ausstehende Nutzungsbedingungen.",
-      "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
-      "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
-      "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
-      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
-      "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
-      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle.",
-      "invalid_name": "Bitte einen Namen mit 1–100 Zeichen eingeben.",
-      "invalid_sources": "Bitte mindestens ein verfügbares Gerät auswählen."
+      "invalid_sources": "Bitte verfügbare GPS-Entitäten auswählen.",
+      "apple_failed": "Apple-Anfrage fehlgeschlagen. Unter System → Protokolle den Fehlerabschnitt und HTTP-Status prüfen.",
+      "invalid_code": "Bitte einen sechsstelligen Code eingeben.",
+      "authorization_required": "Bitte bestätige deine Berechtigung.",
+      "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
+      "older_report": "Der Bericht ist nicht neuer als der vorhandene.",
+      "invalid_name": "Bitte einen Namen mit 1–100 Zeichen eingeben."
     },
     "abort": {
-      "already_configured": "Bereits eingerichtet",
-      "no_devices": "Keine Geräte gefunden",
-      "unsupported_auth": "Diese Anmeldemethode wird noch nicht unterstützt.",
-      "reauth_successful": "Account erneut verbunden",
+      "already_configured": "Bereits eingerichtet.",
+      "no_sources": "Keine vorhandenen GPS-Tracker verfügbar.",
+      "apple_not_implemented": "Die eigene Apple-Anmeldung ist noch nicht implementiert. Es wurden keine Zugangsdaten erfasst.",
+      "apple_failed": "Apple-Anfrage fehlgeschlagen. Prüfe die Protokolle.",
+      "no_devices": "Apple meldet keine Geräte.",
       "wrong_account": "Bitte denselben Apple-Account verwenden.",
-      "invalid_auth": "Apple hat die Anmeldung abgelehnt. Verwende das normale Apple-Account-Passwort.",
-      "account_locked": "Apple hat den Account gesperrt. Prüfe deinen Account auf account.apple.com.",
-      "accept_terms": "Bitte melde dich auf icloud.com an und prüfe ausstehende Nutzungsbedingungen.",
-      "fresh_code": "Der Bestätigungscode ist nicht mehr verwendbar. Wähle Neuen Code anfordern.",
-      "code_delivery": "Apple konnte keinen Code senden. Warte vor einem erneuten Versuch und wähle Neuen Code anfordern.",
-      "verification_failed": "Die Bestätigung konnte nicht abgeschlossen werden. Prüfe die Home-Assistant-Protokolle.",
-      "device_load_failed": "Anmeldung abgeschlossen, aber Geräte konnten nicht geladen werden. Prüfe die Home-Assistant-Protokolle.",
-      "login_unconfirmed": "Apple-Anmeldung fehlgeschlagen. Ursache noch unklar. Prüfe das normale Apple-Passwort auf icloud.com und die FindMy Live-Protokolle.",
-      "service_error": "Apple-Anmeldedienst meldet einen Fehler oder begrenzt Anfragen. Nicht wiederholt anmelden. Prüfe die FindMy Live-Protokolle."
+      "reauth_successful": "Erneute Anmeldung abgeschlossen."
     }
   },
   "options": {
@@ -95,16 +81,49 @@
       "init": {
         "title": "FindMy Live konfigurieren",
         "menu_options": {
-          "interval": "GPS- und Akku-Abfrageintervalle",
-          "geofences": "Radius-Sensoren verwalten"
+          "add_devices": "Weitere Geräte hinzufügen",
+          "interval": "Standort-Abfrageintervall",
+          "import_airtag": "AirTag-Bericht importieren (manuell)",
+          "geofences": "Radius-Sensoren verwalten",
+          "airtag_update": "AirTag-Bericht aktualisieren"
+        }
+      },
+      "airtag_update": {
+        "title": "Neueren AirTag-Bericht importieren",
+        "description": "Nur neuere Berichte übernehmen. Der Schlüssel bleibt nicht im Konfigurationseintrag.",
+        "data": {
+          "report": "Berichtsexport (JSON)",
+          "authorized": "Ich bin zur Ortung berechtigt"
         }
       },
       "interval": {
-        "title": "Abfrageintervalle einstellen",
-        "description": "30 bis 7200 Sekunden (120 Minuten). Apple liefert beide Werte gemeinsam; die kürzere Einstellung bestimmt die Serverabfrage.",
+        "title": "Aktualisierung einstellen",
         "data": {
-          "GPS-Abfrageintervall (Sekunden)": "GPS-Abfrageintervall (Sekunden)",
-          "Akku-Abfrageintervall (Sekunden)": "Akku-Abfrageintervall (Sekunden)"
+          "Abfrageintervall (Sekunden)": "Abfrageintervall (30–1800 Sekunden)"
+        }
+      },
+      "add_devices": {
+        "title": "Weitere Geräte hinzufügen",
+        "description": "Wähle die bisher nicht eingerichteten Geräte. Bereits eingebundene Geräte bleiben erhalten.",
+        "data": {
+          "devices": "Weitere Geräte"
+        }
+      },
+      "import_airtag": {
+        "title": "AirTag hinzufügen oder aktualisieren",
+        "description": "Nur bereits autorisiert erhaltene verschlüsselte Berichte mit passendem Schlüssel werden unterstützt. Kein automatischer Abruf über Apple. Wähle + für einen neuen AirTag oder einen vorhandenen Namen. Nach Neustart erneut importieren.",
+        "data": {
+          "target": "AirTag (+ = neu)",
+          "name": "Anzeigename (optional)",
+          "report": "Verschlüsselter Bericht mit Schlüssel (JSON)",
+          "authorized": "Ich bin zur Ortung berechtigt"
+        }
+      },
+      "add_cached_devices": {
+        "title": "Bekannte Geräte hinzufügen",
+        "description": "Die Apple-Verbindung ist momentan nicht verfügbar. Du kannst bereits erkannte Geräte aus der gespeicherten Liste auswählen. Neue Standorte werden erst nach Wiederherstellung der Apple-Verbindung angezeigt.",
+        "data": {
+          "devices": "Weitere Geräte"
         }
       },
       "geofences": {
@@ -127,21 +146,31 @@
       }
     },
     "error": {
+      "authorization_required": "Bitte bestätige deine Berechtigung.",
+      "invalid_report": "Bericht oder Schlüssel ungültig, nicht passend oder Format nicht unterstützt.",
+      "older_report": "Der Bericht ist nicht neuer als der vorhandene.",
+      "invalid_devices": "Bitte mindestens ein verfügbares Gerät auswählen.",
+      "too_many_tags": "Maximal 100 manuelle AirTag-Einträge pro Konto.",
       "invalid_fence": "Bitte einen gültigen Namen, ein Gerät, einen Mittelpunkt und Radius von 1–100.000 m angeben."
     },
     "abort": {
+      "all_devices_selected": "Alle verfügbaren Geräte sind bereits zur automatischen Einrichtung ausgewählt.",
+      "reconnect_required": "Bitte zuerst den Apple-Account erneut verbinden.",
+      "discovery_failed": "Geräte konnten nicht geladen werden. Prüfe die Apple-Verbindung.",
+      "no_new_devices": "Apple meldet derzeit keine weiteren verfügbaren Geräte.",
+      "no_cached_devices": "Keine weiteren bekannten Geräte gespeichert. Verbinde den Apple-Account erneut, um weitere Geräte zu erkennen.",
       "no_fence_devices": "Keine eingebundenen FindMy-Live-Geräte verfügbar. Richte zuerst ein Apple-Konto oder die Demo ein."
     }
   },
   "entity": {
-    "button": {
-      "ring": {
-        "name": "Klingeln lassen"
-      }
-    },
     "sensor": {
       "battery": {
         "name": "Akku"
+      }
+    },
+    "button": {
+      "ring": {
+        "name": "Klingeln lassen"
       }
     }
   }

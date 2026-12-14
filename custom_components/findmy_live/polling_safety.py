@@ -11,10 +11,7 @@ def security_failure(exc):
         if not isinstance(item,BaseException) or id(item) in seen:
             continue
         seen.add(id(item))
-        if type(item).__name__ in ('AuthRequired','ConfigEntryAuthFailed','SessionExpired',
-            'PyiCloudAccountLockedException','PyiCloudAuthRequiredException',
-            'PyiCloudFailedLoginException','PyiCloudPasswordException',
-            'PyiCloudTrustedDeviceChallengeRequiredException','PyiCloudAcceptTermsException'):
+        if type(item).__name__ in ('AuthRequired','ConfigEntryAuthFailed','SessionExpired'):
             return True
         for status in (getattr(item,'status',None),getattr(item,'code',None),
                        getattr(getattr(item,'response',None),'status_code',None)):
