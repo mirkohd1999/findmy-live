@@ -1,3 +1,9 @@
+## 0.3.0b3
+- Request extended Apple sessions while keeping tokens and cookies in RAM.
+- Validate an existing session before one bounded Find My context recovery; do not retry security refusals or rate limits. No automatic password login.
+- Add mock tests for validation, recovery, security stop and extended login.
+- The unofficial protocol remains unverified with live Apple accounts.
+
 ## 0.3.0b2
 - Limit automatic Apple device reads to one per five minutes per active account session; faster battery settings read cached values. This is a conservative local policy, not a verified Apple limit.
 - Serialize cache checks, requests and session closing; block further requests on recognized security failures and retain cooldown across integration reloads while the session lives.

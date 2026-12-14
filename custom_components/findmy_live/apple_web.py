@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, urlencode
 from urllib.request import build_opener, HTTPSHandler, HTTPCookieProcessor, HTTPRedirectHandler, ProxyHandler, Request
 from urllib.error import HTTPError, URLError
 from .apple_srp import Challenge
+from time import monotonic
 
 AUTH='https://idmsa.apple.com/appleauth/auth'
 SETUP='https://setup.icloud.com/setup/ws/1'
@@ -47,6 +48,7 @@ class WebSession:
         self.context=None
         self.device_ids=set()
         self.family=False
+        self.last_recovery=None
 
     def close(self):
         self.cookies.clear()
@@ -55,6 +57,7 @@ class WebSession:
         self.device_ids.clear()
         self.service=self.dsid=None
         self.needs_code=False
+        self.last_recovery=None
 
     def request(self,phase,url,method='GET',body=None,accept=(200,),auth=False,parse=True):
         if not allowed(url):
@@ -134,7 +137,7 @@ class WebSession:
         token=self.tokens.get('X-Apple-Session-Token')
         if not token:
             raise AppleError('missing_session_token')
-        body={'dsWebAuthToken':token,'accountCountryCode':self.tokens.get('X-Apple-ID-Account-Country',''),'extended_login':False,'trustToken':self.tokens.get('X-Apple-TwoSV-Trust-Token','')}
+        body={'dsWebAuthToken':token,'accountCountryCode':self.tokens.get('X-Apple-ID-Account-Country',''),'extended_login':True,'trustToken':self.tokens.get('X-Apple-TwoSV-Trust-Token','')}
         _,account=self.request('account_login',SETUP+'/accountLogin','POST',body)
         if account.get('hsaChallengeRequired'):
             raise AppleError('additional_verification_required')
@@ -144,6 +147,8 @@ class WebSession:
             raise AppleError('findmy_unavailable')
         self.service=service.rstrip('/')
         self.dsid=str(dsid)
+        self.context=None
+        self.device_ids.clear()
 
     def fmip(self,operation,body):
         if not self.service or not self.dsid:
@@ -159,7 +164,37 @@ class WebSession:
             raise AppleError('device_service',code)
         return result
 
+    def validate_session(self):
+        """Check the existing cookie session without sending a password."""
+        if not self.service or not self.dsid or self.needs_code:
+            raise SessionExpired('validate')
+        _,account=self.request('validate',SETUP+'/validate','POST')
+        if account.get('hsaChallengeRequired') or account.get('hsaTrustedBrowser') is False:
+            raise SessionExpired('validate')
+        dsid=account.get('dsInfo',{}).get('dsid')
+        if not dsid or str(dsid)!=self.dsid:
+            raise SessionExpired('validate')
+        return True
+
     def locations(self, locate=True):
+        # Recover only a missing/invalid Find My context with a still-valid
+        # account session. Never retry authentication/security/rate-limit errors.
+        try:
+            return self._locations(locate)
+        except AppleError as exc:
+            if exc.phase!='device_service' or exc.status not in (400,409):
+                raise
+            if self.context is None:
+                raise
+            now=monotonic()
+            if self.last_recovery is not None and now-self.last_recovery<3600:
+                raise
+            self.last_recovery=now
+            self.validate_session()
+            self.context=None
+            return self._locations(locate)
+
+    def _locations(self, locate=True):
         body={'clientContext':{'appName':'iCloud Find (Web)','appVersion':'2.0','apiVersion':'3.0','deviceListVersion':1,'fmly':self.family,'timezone':'UTC','inactiveTime':0,'shouldLocate':locate,'selectedDevice':'all'}}
         if self.context is not None:
             body['serverContext']=self.context

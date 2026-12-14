@@ -75,3 +75,52 @@ class WebTests(unittest.TestCase):
         s=web.WebSession()
         with self.assertRaises(web.AppleError):
             s.verify('123456')
+
+class SessionRecoveryTests(unittest.TestCase):
+    def session(self):
+        s=web.WebSession()
+        s.service='https://p01-fmipweb.icloud.com'
+        s.dsid='1'
+        s.context={'old':True}
+        return s
+
+    def test_existing_session_validation(self):
+        s=self.session()
+        with patch.object(s,'request',return_value=(200,{'dsInfo':{'dsid':'1'}})) as request:
+            self.assertTrue(s.validate_session())
+            request.assert_called_once_with('validate',web.SETUP+'/validate','POST')
+
+    def test_recover_context_once(self):
+        s=self.session()
+        with patch.object(s,'validate_session',return_value=True) as validate, patch.object(s,'_locations',side_effect=[web.AppleError('device_service',409),[]]) as locations:
+            self.assertEqual(s.locations(False),[])
+            self.assertIsNone(s.context)
+            self.assertEqual(locations.call_count,2)
+            validate.assert_called_once()
+        s.context={'old':True}
+        with patch.object(s,'_locations',side_effect=web.AppleError('device_service',409)) as locations:
+            with self.assertRaises(web.AppleError):
+                s.locations()
+            locations.assert_called_once()
+
+    def test_security_and_rate_limit_never_recovered(self):
+        for status in (401,403,421,423,429,450):
+            s=self.session()
+            with patch.object(s,'_locations',side_effect=web.AppleError('device_service',status)) as locations, patch.object(s,'validate_session') as validate:
+                with self.assertRaises(web.AppleError):
+                    s.locations()
+                locations.assert_called_once()
+                validate.assert_not_called()
+
+    def test_challenge_refuses_recovery(self):
+        s=self.session()
+        with patch.object(s,'request',return_value=(200,{'hsaChallengeRequired':True,'dsInfo':{'dsid':'1'}})):
+            with self.assertRaises(web.SessionExpired):
+                s.validate_session()
+
+    def test_extended_login(self):
+        s=self.session()
+        s.tokens['X-Apple-Session-Token']='fixture'
+        with patch.object(s,'request',return_value=(200,{'dsInfo':{'dsid':'1'},'webservices':{'findme':{'url':s.service}}})) as request:
+            s.account_login()
+            self.assertTrue(request.call_args.args[3]['extended_login'])
