@@ -57,7 +57,7 @@ class LiveCoordinator(DataUpdateCoordinator):
         incoming.update(visible_tags(self.entry.options.get('imported_airtags',{}), reports(self.hass,self.entry.entry_id)))
         result = dict(self.data or {})
         if gps_due:
-            self._last_gps = monotonic()
+            self._last_gps = getattr(self.client,'_last_location',None) if cloud else monotonic()
         if battery_due:
             self._last_battery = monotonic()
         names = self.entry.options.get('device_names', self.entry.data.get('device_names', {}))

@@ -136,7 +136,7 @@ class FindMyFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self._code_form()
 
     async def _load_devices(self):
-        self.devices=await self.client.read()
+        self.devices=await self.client.read(locate=True)
         if not self.devices:
             await self._discard()
             return self.async_abort(reason='no_devices')

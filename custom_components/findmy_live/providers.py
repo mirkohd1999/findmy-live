@@ -4,6 +4,8 @@ from .model import Position, coordinates, number, cloud_position
 from .apple_web import WebSession, SessionExpired
 from .demo_locations import demo_positions
 import asyncio
+from time import monotonic
+from .polling_safety import security_failure
 
 class LocationProvider(Protocol):
     async def open(self) -> None: ...
@@ -59,6 +61,12 @@ class Apple:
         self.hass=hass
         self.session=None
         self.lock=asyncio.Lock()
+        self._cached=None
+        self._last_request=None
+        self._last_location=None
+        self._retry_after=0
+        self._failures=0
+        self._blocked=False
 
     async def run(self,func,*args):
         async with self.lock:
@@ -78,19 +86,54 @@ class Apple:
         await self.run(self.session.request_code)
 
     async def read(self, locate=True):
-        try:
-            devices=await self.run(self.session.locations,locate)
-        except SessionExpired:
-            raise AuthRequired() from None
-        return {item['id']:cloud_position(item['id'],item,item.get('location') if isinstance(item.get('location'),dict) else None) for item in devices}
+        # Serialize the decision and network operation, not just the HTTP call.
+        async with self.lock:
+            if self._blocked or self.session is None:
+                raise AuthRequired()
+            now=monotonic()
+            if now < self._retry_after:
+                raise RuntimeError('Apple request cooldown')
+            if self._cached is not None and self._last_request is not None:
+                if now-self._last_request < 300:
+                    return dict(self._cached)
+            try:
+                devices=await self.hass.async_add_executor_job(self.session.locations,locate)
+                result={item['id']:cloud_position(item['id'],item,item.get('location') if isinstance(item.get('location'),dict) else None) for item in devices}
+            except Exception as exc:
+                if security_failure(exc):
+                    self._blocked=True
+                    raise AuthRequired() from exc
+                self._failures+=1
+                self._retry_after=monotonic()+(300,900,1800,3600)[min(self._failures-1,3)]
+                raise
+            self._last_request=monotonic()
+            if locate:
+                self._last_location=self._last_request
+            self._cached=result
+            self._failures=0
+            self._retry_after=0
+            return dict(result)
 
     async def ring(self,key):
-        await self.run(self.session.ring,key)
+        async with self.lock:
+            if self._blocked or self.session is None:
+                raise AuthRequired()
+            if monotonic()<self._retry_after:
+                raise RuntimeError('Apple request cooldown')
+            try:
+                await self.hass.async_add_executor_job(self.session.ring,key)
+            except Exception as exc:
+                if security_failure(exc):
+                    self._blocked=True
+                raise
 
     async def close(self):
-        if self.session is not None:
-            session,self.session=self.session,None
-            await self.run(session.close)
+        async with self.lock:
+            if self.session is not None:
+                session,self.session=self.session,None
+                await self.hass.async_add_executor_job(session.close)
+            self._cached=None
+            self._blocked=True
 
 class ImportedAirTag:
     """Last imported report only; no fabricated live location or network polling."""

@@ -1,3 +1,9 @@
+## 0.3.0b2
+- Limit automatic Apple device reads to one per five minutes per active account session; faster battery settings read cached values. This is a conservative local policy, not a verified Apple limit.
+- Serialize cache checks, requests and session closing; block further requests on recognized security failures and retain cooldown across integration reloads while the session lives.
+- Keep GPS deadline tied to the last actual location request, not a cached read.
+- RAM-only sessions still require manual authentication after a full Home Assistant restart. No live Apple verification.
+
 ## 0.3.0b1
 - Replace the legacy Apple adapters with the project-owned native client. No third-party Apple client dependencies.
 - Migrate legacy cloud and demo entries while retaining entry IDs, selected devices, aliases and options; manual Apple sign-in required. Old accessory entries require manual migration, not automatic conversion.
